@@ -6,7 +6,7 @@ from veiculo.models import Veiculo
 class MaintenanceHistoryTests(TestCase):
     def test_history_filters_vehicle_and_orders_newest_first(self):
         def vehicle(plate):
-            return Veiculo.objects.create(placa=plate, modelo='Teste', marca='Teste', ano=2024, quilometragem=0, status='Ativo', capacidade_carga=1000)
+            return Veiculo.objects.create(placa=plate, modelo='Teste', marca='Teste', ano=2024, quilometragem_inicial=0, status='Ativo', capacidade_carga=1000)
         first = vehicle('AAA1234')
         second = vehicle('BBB1234')
         old = Manutencao.objects.create(veiculo=first, tipo='Revisao', descricao='Teste', valor=100, data='2026-10-01')

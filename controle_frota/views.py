@@ -16,6 +16,21 @@ from despesa.models import Despesa
 
 @login_required
 def dashboard(request):
+    if not is_administrator(request.user):
+        try:
+            perfil = request.user.usuario
+            veiculo = perfil.veiculo
+        except Exception:
+            veiculo = None
+        viagens_proprias = Viagem.objects.filter(usuario_id=request.user.pk)
+        return render(request, 'dashboard.html', {
+            'employee_dashboard': True,
+            'veiculo_proprio': veiculo,
+            'viagens_recentes': viagens_proprias.select_related('veiculo').order_by(
+                '-data_saida', '-pk'
+            )[:10],
+        })
+
     indicadores = []
     resumo = []
     atalhos = []

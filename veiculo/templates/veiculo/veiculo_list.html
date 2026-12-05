@@ -1,5 +1,6 @@
 
 {% extends 'base.html' %}
+{% load formatos %}
 
 {% block title %}Veículos | Controle de Frota{% endblock %}
 
@@ -85,9 +86,13 @@
                                 <th scope="col">Placa</th>
                                 <th scope="col">Modelo</th>
                                 <th scope="col">Marca</th>
+                                <th scope="col">Cor</th>
                                 <th scope="col">Ano</th>
-                                <th scope="col">Quilometragem</th>
-                                <th scope="col">Status</th>
+                                <th scope="col">Quilometragem inicial</th>
+                                <th scope="col">Quilometragem rodada no sistema</th>
+                                <th scope="col">Quilometragem atual estimada</th>
+                                <th scope="col">Funcionário responsável</th>
+                                <th scope="col">Situação operacional</th>
                                 <th scope="col">Ações</th>
                             </tr>
                         </thead>
@@ -101,9 +106,13 @@
                                 <td>{{ objeto.placa }}</td>
                                 <td>{{ objeto.modelo }}</td>
                                 <td>{{ objeto.marca }}</td>
+                                <td>{{ objeto.cor|default:"Não informada" }}</td>
                                 <td>{{ objeto.ano }}</td>
-                                <td>{{ objeto.quilometragem }}</td>
-                                <td>{{ objeto.status }}</td>
+                                <td>{{ objeto.quilometragem_inicial|br_number }} km</td>
+                                <td>{{ objeto.quilometragem_rodada_sistema|br_number }} km</td>
+                                <td>{{ objeto.quilometragem_atual_estimada|br_number }} km</td>
+                                <td>{{ objeto.funcionario.nome|default:"Não atribuído" }}</td>
+                                <td>{{ objeto.situacao_operacional }}</td>
 
                                 <td>
                                     {% include 'partials/record_actions.html' with compact=True show_view=True detail_url='veiculo_detail' update_url='veiculo_update' delete_url='veiculo_delete' list_url='veiculo_list' can_edit=perms.veiculo.change_veiculo can_delete=perms.veiculo.delete_veiculo %}
@@ -113,7 +122,7 @@
                             {% empty %}
 
                             <tr>
-                                <td colspan="8" class="text-center">
+                                <td colspan="12" class="text-center">
                                     <i class="fa fa-info-circle"></i>
                                     Nenhum veículo cadastrado.
                                 </td>

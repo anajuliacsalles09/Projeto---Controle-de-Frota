@@ -1,4 +1,5 @@
 {% extends 'crud/delete.html' %}
+{% load formatos %}
 {% block title %}Excluir manutenção | Controle de Frota{% endblock %}
 {% block record_heading %}Excluir manutenção{% endblock %}
 {% block record_fields %}
@@ -6,6 +7,6 @@
     <div><dt>Tipo</dt><dd>{{ objeto.tipo }}</dd></div>
     <div><dt>Descrição</dt><dd>{{ objeto.descricao }}</dd></div>
     <div><dt>Data</dt><dd>{{ objeto.data|date:"d/m/Y" }}</dd></div>
-    <div><dt>Valor</dt><dd>R$ {{ objeto.valor|floatformat:2 }}</dd></div>
+    <div><dt>Valor</dt><dd>{{ objeto.valor|br_currency }}</dd></div>
 {% endblock %}
 {% block delete_cancel %}<a href="{% url 'manutencao_detail' objeto.pk %}" class="btn btn-default"><i class="fa fa-arrow-left" aria-hidden="true"></i> Cancelar</a>{% endblock %}

@@ -1,5 +1,6 @@
 
 {% extends 'base.html' %}
+{% load formatos %}
 
 {% block title %}Viagens | Controle de Frota{% endblock %}
 
@@ -69,6 +70,9 @@
                                 <th scope="col">Veículo</th>
                                 <th scope="col">Origem</th>
                                 <th scope="col">Destino</th>
+                                <th scope="col">Tipo</th>
+                                <th scope="col">Distância prevista</th>
+                                <th scope="col">Viagem relacionada</th>
                                 <th scope="col">Data de saída</th>
                                 <th scope="col">Status</th>
                                 <th scope="col">Ações</th>
@@ -83,6 +87,9 @@
                                 <td>{{ objeto.veiculo }}</td>
                                 <td>{{ objeto.origem }}</td>
                                 <td>{{ objeto.destino }}</td>
+                                <td>{{ objeto.get_tipo_display }}</td>
+                                <td>{% if objeto.distancia_prevista_km is not None %}{{ objeto.distancia_prevista_km|br_number:2 }} km{% else %}—{% endif %}</td>
+                                <td>{% if objeto.viagem_relacionada_id %}#{{ objeto.viagem_relacionada_id }} — {{ objeto.viagem_relacionada.status }}{% elif objeto.viagem_de_volta %}#{{ objeto.viagem_de_volta.pk }} — {{ objeto.viagem_de_volta.status }}{% else %}—{% endif %}</td>
                                 <td>{{ objeto.data_saida|date:"d/m/Y" }}</td>
                                 <td>{{ objeto.status }}</td>
 
@@ -91,7 +98,7 @@
 
                             {% empty %}
                             <tr>
-                                <td colspan="8" class="text-center">
+                                <td colspan="11" class="text-center">
                                     Nenhuma viagem cadastrada.
                                 </td>
                             </tr>

@@ -26,3 +26,14 @@ staticfiles/
 .vscode/
 Thumbs.db
 .DS_Store
+
+# Arquivos locais
+db.sqlite3
+*.bak
+.cache-rotas/
+.env
+.env.*
+__pycache__/
+*.pyc
+.venv/
+venv/

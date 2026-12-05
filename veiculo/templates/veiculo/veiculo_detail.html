@@ -1,4 +1,6 @@
 {% extends 'crud/detail.html' %}
+{% load formatos %}
+
 {% block title %}Detalhes do veículo | Controle de Frota{% endblock %}
 {% block record_heading %}Detalhes do veículo{% endblock %}
 {% block record_panel_title %}Dados do veículo{% endblock %}
@@ -6,9 +8,72 @@
     <div><dt>Placa</dt><dd>{{ objeto.placa }}</dd></div>
     <div><dt>Modelo</dt><dd>{{ objeto.modelo }}</dd></div>
     <div><dt>Marca</dt><dd>{{ objeto.marca }}</dd></div>
+    <div><dt>Cor</dt><dd>{{ objeto.cor|default:"Não informada" }}</dd></div>
     <div><dt>Ano</dt><dd>{{ objeto.ano }}</dd></div>
-    <div><dt>Quilometragem</dt><dd>{{ objeto.quilometragem }}</dd></div>
-    <div><dt>Status</dt><dd>{{ objeto.status }}</dd></div>
-    <div><dt>Capacidade de carga</dt><dd>{{ objeto.capacidade_carga }}</dd></div>
+    <div><dt>Quilometragem inicial</dt><dd>{{ objeto.quilometragem_inicial|br_number }} km</dd></div>
+    <div><dt>Quilometragem rodada no sistema</dt><dd>{{ objeto.quilometragem_rodada_sistema|br_number }} km</dd></div>
+    <div><dt>Quilometragem atual estimada</dt><dd>{{ objeto.quilometragem_atual_estimada|br_number }} km</dd></div>
+    <div><dt>Situação operacional</dt><dd>{{ objeto.situacao_operacional }}</dd></div>
+    <div><dt>Funcionário responsável</dt><dd>{{ objeto.funcionario.nome|default:"Não atribuído" }}</dd></div>
+    <div><dt>Observações cadastrais</dt><dd>{{ objeto.observacoes|default:"Nenhuma"|linebreaksbr }}</dd></div>
+    <div><dt>Capacidade de carga</dt><dd>{{ objeto.capacidade_carga|kg_to_tons }} t</dd></div>
 {% endblock %}
-{% block record_actions %}{% include 'partials/record_actions.html' with detail_url='veiculo_detail' update_url='veiculo_update' delete_url='veiculo_delete' list_url='veiculo_list' can_edit=perms.veiculo.change_veiculo can_delete=perms.veiculo.delete_veiculo %}{% endblock %}
+{% block record_extra %}
+{% if user.is_superuser or user.usuario.tipo == 'ADMIN' %}
+<section class="x_panel">
+    <div class="x_title"><h2>Corrigir quilometragem atual</h2><div class="clearfix"></div></div>
+    <div class="x_content">
+        <p>Quilometragem atual estimada: <strong>{{ objeto.quilometragem_atual_estimada|br_number }} km</strong></p>
+        <form method="post" action="{% url 'veiculo_corrigir_quilometragem' objeto.pk %}">
+            {% csrf_token %}
+            {% include 'partials/form_fields.html' with form=quilometragem_form %}
+            <button class="btn btn-primary" type="submit">Registrar correção</button>
+        </form>
+    </div>
+</section>
+<section class="x_panel">
+    <div class="x_title"><h2>Histórico de quilometragem</h2><div class="clearfix"></div></div>
+    <div class="x_content">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead><tr><th>Alteração</th><th>Data</th><th>Responsável</th><th>Valor anterior</th><th>Novo valor</th><th>Motivo</th></tr></thead>
+                <tbody>
+                {% for registro in quilometragem_historico %}
+                    <tr>
+                        <td>{{ registro.get_tipo_display }}</td>
+                        <td>{{ registro.criada_em|date:"d/m/Y H:i" }}</td>
+                        <td>{{ registro.responsavel.username|default:"Conta removida" }}</td>
+                        <td>{% if registro.valor_anterior != None %}{{ registro.valor_anterior|br_number }} km{% else %}—{% endif %}</td>
+                        <td>{{ registro.valor_novo|br_number }} km</td>
+                        <td>{{ registro.motivo|linebreaksbr }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="6">Nenhuma correção registrada.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endif %}
+<section class="x_panel">
+    <div class="x_title"><h2>Observações do veículo</h2><div class="clearfix"></div></div>
+    <div class="x_content">
+        {% if user.is_authenticated and user.usuario %}
+        <form method="post" action="{% url 'veiculo_observacao_create' objeto.pk %}">
+            {% csrf_token %}
+            {% include 'partials/form_fields.html' with form=observacao_form %}
+            <button class="btn btn-success" type="submit">Registrar observação</button>
+        </form>
+        {% endif %}
+        <ul class="list-unstyled">
+        {% for observacao in observacoes %}
+            <li><strong>{{ observacao.usuario.nome|default:observacao.usuario.username }}</strong> · {{ observacao.criada_em|date:"d/m/Y H:i" }}<p>{{ observacao.texto|linebreaksbr }}</p></li>
+        {% empty %}
+            <li>Nenhuma observação registrada.</li>
+        {% endfor %}
+        </ul>
+    </div>
+</section>
+{% endblock %}
+{% block record_actions %}{% if user.is_superuser or user.usuario.tipo == 'ADMIN' %}{% include 'partials/record_actions.html' with detail_url='veiculo_detail' update_url='veiculo_update' delete_url='veiculo_delete' list_url='veiculo_list' can_edit=perms.veiculo.change_veiculo can_delete=perms.veiculo.delete_veiculo %}{% else %}<a href="{% url 'veiculo_list' %}" class="btn btn-default">Voltar</a>{% endif %}{% endblock %}

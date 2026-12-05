@@ -1,9 +1,18 @@
 
 from django import forms
+
+from controle_frota.forms import BrazilianFloatField, BrazilianNumberInput
 from .models import Despesa
 
 
 class DespesaForm(forms.ModelForm):
+    valor = BrazilianFloatField(
+        label='Valor (R$)',
+        widget=BrazilianNumberInput(
+            attrs={'class': 'form-control', 'placeholder': '0,00', 'step': '0.01', 'min': '0'},
+            decimal_places=2,
+        ),
+    )
     class Meta:
         model = Despesa
 
@@ -14,6 +23,7 @@ class DespesaForm(forms.ModelForm):
             'valor',
             'data',
         ]
+        labels = {'valor': 'Valor (R$)'}
 
         widgets = {
             'viagem': forms.Select(attrs={

@@ -1,0 +1,52 @@
+.standard-field,
+.trip-route-form .form-group {
+    position: relative;
+}
+
+.city-suggestions {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% - 3px);
+    right: 0;
+    left: 0;
+    max-height: 240px;
+    overflow-y: auto;
+    border: 1px solid #d9dee4;
+    border-radius: 0 0 4px 4px;
+    background: #fff;
+    box-shadow: 0 4px 10px rgba(16, 24, 40, 0.12);
+}
+
+.city-suggestions[hidden] {
+    display: none;
+}
+
+.city-suggestion-option,
+.city-suggestions-message {
+    display: block;
+    width: 100%;
+    padding: 9px 12px;
+    border: 0;
+    border-bottom: 1px solid #eef0f2;
+    background: #fff;
+    color: #344054;
+    text-align: left;
+}
+
+.city-suggestion-option:hover,
+.city-suggestion-option:focus {
+    background: #f3f7f5;
+    color: #1f6f5c;
+    outline: none;
+}
+
+.city-suggestions-message {
+    color: #667085;
+    font-size: 13px;
+}
+
+.trip-route-form {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid #e5e7eb;
+}

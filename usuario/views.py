@@ -37,6 +37,9 @@ class ContaLoginView(LoginView):
     template_name = 'usuario/login.html'
     redirect_authenticated_user = True
 
+    def get_success_url(self):
+        return reverse('dashboard')
+
 
 @require_GET
 def escolher_acesso(request, perfil=None):
@@ -56,6 +59,8 @@ def usuario_register(request):
 @login_required
 @permission_required('usuario.view_usuario', raise_exception=True)
 def usuario_list(request):
+    if not is_administrator(request.user):
+        raise PermissionDenied
 
     objetos = User.objects.annotate(
         nome=F('usuario__nome'),
@@ -117,6 +122,8 @@ def usuario_create(request):
 @login_required
 @permission_required('usuario.view_usuario', raise_exception=True)
 def usuario_detail(request, pk):
+    if not is_administrator(request.user):
+        raise PermissionDenied
 
     objeto = get_object_or_404(Usuario, pk=pk)
 
@@ -130,6 +137,8 @@ def usuario_detail(request, pk):
 @login_required
 @permission_required('usuario.change_usuario', raise_exception=True)
 def usuario_update(request, pk):
+    if not is_administrator(request.user):
+        raise PermissionDenied
 
     objeto = get_object_or_404(Usuario, pk=pk)
 
@@ -167,6 +176,8 @@ def usuario_update(request, pk):
 @login_required
 @permission_required('usuario.delete_usuario', raise_exception=True)
 def usuario_delete(request, pk):
+    if not is_administrator(request.user):
+        raise PermissionDenied
 
     objeto = get_object_or_404(Usuario, pk=pk)
 

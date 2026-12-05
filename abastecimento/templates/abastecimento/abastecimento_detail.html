@@ -1,11 +1,14 @@
 {% extends 'crud/detail.html' %}
+{% load formatos %}
 {% block title %}Detalhes do abastecimento | Controle de Frota{% endblock %}
 {% block record_heading %}Detalhes do abastecimento{% endblock %}
 {% block record_panel_title %}Dados do abastecimento{% endblock %}
 {% block record_fields %}
+    <div><dt>Viagem</dt><dd>{% if objeto.viagem_id %}<a href="{% url 'viagem_detail' objeto.viagem_id %}">#{{ objeto.viagem_id }}</a>{% else %}Não vinculada{% endif %}</dd></div>
+    <div><dt>Nome do posto</dt><dd>{{ objeto.nome_posto|default:"Não informado" }}</dd></div>
     <div><dt>Veículo</dt><dd>{{ objeto.veiculo }}</dd></div>
-    <div><dt>Litros</dt><dd>{{ objeto.litros }}</dd></div>
-    <div><dt>Valor</dt><dd>R$ {{ objeto.valor|floatformat:2 }}</dd></div>
+    <div><dt>Litros</dt><dd>{{ objeto.litros|br_number }} L</dd></div>
+    <div><dt>Valor</dt><dd>{{ objeto.valor|br_currency }}</dd></div>
     <div><dt>Data</dt><dd>{{ objeto.data|date:"d/m/Y" }}</dd></div>
     <div><dt>Combustível</dt><dd>{{ objeto.tipo_combustivel }}</dd></div>
 {% endblock %}

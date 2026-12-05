@@ -18,13 +18,7 @@ def is_administrator(user):
 EMPLOYEE_PERMISSIONS = (
     ('abastecimento', 'add_abastecimento'),
     ('abastecimento', 'view_abastecimento'),
-    ('carga', 'view_carga'),
-    ('despesa', 'add_despesa'),
-    ('despesa', 'view_despesa'),
-    ('manutencao', 'add_manutencao'),
-    ('manutencao', 'view_manutencao'),
     ('veiculo', 'view_veiculo'),
-    ('viagem', 'add_viagem'),
     ('viagem', 'view_viagem'),
 )
 

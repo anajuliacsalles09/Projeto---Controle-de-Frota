@@ -3,6 +3,9 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib import messages
 from django.db.models import Sum
+from django.core.exceptions import PermissionDenied
+from usuario.permissions import is_administrator
+from viagem.models import Viagem
 
 from .models import Abastecimento
 from .forms import AbastecimentoForm
@@ -12,14 +15,16 @@ from .forms import AbastecimentoForm
 @permission_required('abastecimento.view_abastecimento', raise_exception=True)
 def abastecimento_list(request):
     objetos = Abastecimento.objects.all()
+    if not is_administrator(request.user):
+        objetos = objetos.filter(viagem__usuario_id=request.user.pk)
 
     quantidade_abastecimentos = objetos.count()
 
-    total_litros = Abastecimento.objects.aggregate(
+    total_litros = objetos.aggregate(
         total=Sum('litros')
     )['total'] or 0
 
-    valor_total = Abastecimento.objects.aggregate(
+    valor_total = objetos.aggregate(
         total=Sum('valor')
     )['total'] or 0
 
@@ -34,17 +39,32 @@ def abastecimento_list(request):
 @login_required
 @permission_required('abastecimento.add_abastecimento', raise_exception=True)
 def abastecimento_create(request):
+    administrador = is_administrator(request.user)
+    viagem_ativa = None
+    if not administrador:
+        perfil = getattr(request.user, 'usuario', None)
+        viagem_ativa = Viagem.objects.filter(
+            usuario=perfil, veiculo_id=getattr(perfil, 'veiculo_id', None),
+            status=Viagem.EM_ANDAMENTO,
+        ).select_related('veiculo').first() if perfil else None
+        if viagem_ativa is None:
+            messages.error(request, 'O abastecimento só pode ser registrado durante uma viagem em andamento.')
+            return redirect('abastecimento_list')
     if request.method == 'POST':
-        form = AbastecimentoForm(request.POST)
+        form = AbastecimentoForm(request.POST, funcionario=None if administrador else request.user.usuario)
 
         if form.is_valid():
-            form.save()
+            objeto = form.save(commit=False)
+            if not administrador:
+                objeto.viagem = viagem_ativa
+                objeto.veiculo = viagem_ativa.veiculo
+            objeto.save()
             messages.success(request, 'Abastecimento cadastrado com sucesso!')
             return redirect('abastecimento_list')
         else:
             messages.error(request, 'Não foi possível cadastrar. Verifique os campos.')
     else:
-        form = AbastecimentoForm()
+        form = AbastecimentoForm(funcionario=None if administrador else request.user.usuario)
 
     return render(request, 'abastecimento/abastecimento_form.html', {
         'form': form
@@ -54,7 +74,10 @@ def abastecimento_create(request):
 @login_required
 @permission_required('abastecimento.view_abastecimento', raise_exception=True)
 def abastecimento_detail(request, pk):
-    objeto = get_object_or_404(Abastecimento, pk=pk)
+    objetos = Abastecimento.objects.all()
+    if not is_administrator(request.user):
+        objetos = objetos.filter(viagem__usuario_id=request.user.pk)
+    objeto = get_object_or_404(objetos, pk=pk)
 
     return render(request, 'abastecimento/abastecimento_detail.html', {
         'objeto': objeto
@@ -64,6 +87,8 @@ def abastecimento_detail(request, pk):
 @login_required
 @permission_required('abastecimento.change_abastecimento', raise_exception=True)
 def abastecimento_update(request, pk):
+    if not is_administrator(request.user):
+        raise PermissionDenied
     objeto = get_object_or_404(Abastecimento, pk=pk)
 
     if request.method == 'POST':
@@ -87,6 +112,8 @@ def abastecimento_update(request, pk):
 @login_required
 @permission_required('abastecimento.delete_abastecimento', raise_exception=True)
 def abastecimento_delete(request, pk):
+    if not is_administrator(request.user):
+        raise PermissionDenied
     objeto = get_object_or_404(Abastecimento, pk=pk)
 
     if request.method == 'POST':

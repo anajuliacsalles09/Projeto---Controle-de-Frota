@@ -1,5 +1,6 @@
 
 {% extends 'base.html' %}
+{% load formatos %}
 
 {% block title %}Abastecimentos | Controle de Frota{% endblock %}
 
@@ -34,7 +35,7 @@
         <div class="x_panel record-stat">
             <div class="x_content">
                 <h4>Total de litros</h4>
-                <h2>{{ total_litros|default:"0" }}</h2>
+                <h2>{{ total_litros|default:"0"|br_number }} L</h2>
             </div>
         </div>
     </div>
@@ -43,7 +44,7 @@
         <div class="x_panel record-stat">
             <div class="x_content">
                 <h4>Valor total</h4>
-                <h2>R$ {{ valor_total|default:"0"|floatformat:2 }}</h2>
+                <h2>{{ valor_total|default:"0"|br_currency }}</h2>
             </div>
         </div>
     </div>
@@ -66,7 +67,9 @@
                     <thead>
                         <tr>
                             <th scope="col">ID</th>
-                            <th scope="col">Veículo</th>
+                                <th scope="col">Veículo</th>
+                                <th scope="col">Viagem</th>
+                                <th scope="col">Posto</th>
                             <th scope="col">Litros</th>
                             <th scope="col">Valor</th>
                             <th scope="col">Data</th>
@@ -80,8 +83,10 @@
                         <tr>
                             <td>{{ objeto.id }}</td>
                             <td>{{ objeto.veiculo }}</td>
-                            <td>{{ objeto.litros }}</td>
-                            <td>R$ {{ objeto.valor|floatformat:2 }}</td>
+                                <td>{% if objeto.viagem_id %}#{{ objeto.viagem_id }}{% else %}—{% endif %}</td>
+                                <td>{{ objeto.nome_posto|default:"—" }}</td>
+                            <td>{{ objeto.litros|br_number }} L</td>
+                            <td>{{ objeto.valor|br_currency }}</td>
                             <td>{{ objeto.data|date:"d/m/Y" }}</td>
                             <td>{{ objeto.tipo_combustivel }}</td>
                             <td>{% include 'partials/record_actions.html' with compact=True show_view=True detail_url='abastecimento_detail' update_url='abastecimento_update' delete_url='abastecimento_delete' list_url='abastecimento_list' can_edit=perms.abastecimento.change_abastecimento can_delete=perms.abastecimento.delete_abastecimento %}</td>
@@ -89,7 +94,7 @@
 
                         {% empty %}
                         <tr>
-                            <td colspan="7">Nenhum abastecimento cadastrado.</td>
+                            <td colspan="9">Nenhum abastecimento cadastrado.</td>
                         </tr>
                         {% endfor %}
                     </tbody>

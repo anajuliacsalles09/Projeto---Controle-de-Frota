@@ -1,12 +1,13 @@
 {% extends 'crud/detail.html' %}
+{% load formatos %}
 {% block title %}Detalhes da carga | Controle de Frota{% endblock %}
 {% block record_heading %}Detalhes da carga{% endblock %}
 {% block record_panel_title %}Dados da carga{% endblock %}
 {% block record_fields %}
     <div><dt>Viagem</dt><dd>{{ objeto.viagem }}</dd></div>
     <div><dt>Descrição</dt><dd>{{ objeto.descricao }}</dd></div>
-    <div><dt>Peso</dt><dd>{{ objeto.peso }}</dd></div>
-    <div><dt>Valor</dt><dd>R$ {{ objeto.valor|floatformat:2 }}</dd></div>
+    <div><dt>Peso</dt><dd>{{ objeto.peso|kg_to_tons }} t</dd></div>
+    <div><dt>Valor</dt><dd>{{ objeto.valor|br_currency }}</dd></div>
     <div><dt>Observação</dt><dd>{{ objeto.observacao }}</dd></div>
 {% endblock %}
 {% block record_actions %}{% include 'partials/record_actions.html' with detail_url='carga_detail' update_url='carga_update' delete_url='carga_delete' list_url='carga_list' can_edit=perms.carga.change_carga can_delete=perms.carga.delete_carga %}{% endblock %}

@@ -1,20 +1,94 @@
-{% extends 'crud/detail.html' %}
+{% extends 'base.html' %}
+{% load formatos %}
+{% load static %}
+
 {% block title %}Detalhes da viagem | Controle de Frota{% endblock %}
-{% block record_heading %}Detalhes da viagem{% endblock %}
-{% block record_panel_title %}Dados da viagem{% endblock %}
-{% block record_fields %}
-    <div><dt>Usuário</dt><dd>{{ objeto.usuario }}</dd></div>
-    <div><dt>Veículo</dt><dd>{{ objeto.veiculo }}</dd></div>
-    <div><dt>Origem</dt><dd>{{ objeto.origem }}</dd></div>
-    <div><dt>Destino</dt><dd>{{ objeto.destino }}</dd></div>
-    <div><dt>Data de saída</dt><dd>{{ objeto.data_saida|date:"d/m/Y" }}</dd></div>
-    <div><dt>Data de retorno</dt><dd>{{ objeto.data_retorno|date:"d/m/Y" }}</dd></div>
-    <div><dt>Quilometragem de saída</dt><dd>{% if objeto.km_saida != None %}{{ objeto.km_saida|floatformat:2 }} km{% else %}Não informada{% endif %}</dd></div>
-    <div><dt>Quilometragem de chegada</dt><dd>{% if objeto.km_chegada != None %}{{ objeto.km_chegada|floatformat:2 }} km{% else %}Não informada{% endif %}</dd></div>
-    <div><dt>Distância percorrida</dt><dd>{{ objeto.distancia|floatformat:2 }} km</dd></div>
-    <div><dt>Valor do frete</dt><dd>R$ {{ objeto.valor_frete|floatformat:2 }}</dd></div>
-    <div><dt>Total de despesas da viagem</dt><dd>R$ {{ objeto.total_despesas|floatformat:2 }}</dd></div>
-    <div><dt>Resultado</dt><dd>R$ {{ objeto.valor_resultado|floatformat:2 }}</dd></div>
-    <div><dt>Status</dt><dd>{{ objeto.status }}</dd></div>
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="{% static 'css/viagem-mapa.css' %}">
+<link rel="stylesheet" href="{% static 'css/viagem-autocomplete.css' %}">
 {% endblock %}
-{% block record_actions %}{% include 'partials/record_actions.html' with detail_url='viagem_detail' update_url='viagem_update' delete_url='viagem_delete' list_url='viagem_list' can_edit=perms.viagem.change_viagem can_delete=perms.viagem.delete_viagem %}{% endblock %}
+
+{% block content %}
+<div class="standard-page trip-detail-page">
+    <div class="page-title"><div class="title_left"><h3>Detalhes da viagem #{{ objeto.pk|stringformat:"03d" }}</h3><p>{{ objeto.get_tipo_display }} · {{ objeto.status }}</p></div></div>
+
+    <div class="row">
+        <div class="col-md-6 col-sm-12">
+            <section class="x_panel standard-record-panel">
+                <div class="x_title"><h2>Informações da viagem</h2><div class="clearfix"></div></div>
+                <div class="x_content">
+                    <dl class="record-grid">
+                        <div><dt>Funcionário</dt><dd>{{ objeto.usuario.nome|default:objeto.usuario.username }}</dd></div>
+                        <div><dt>Veículo</dt><dd>{{ objeto.veiculo }}</dd></div>
+                        <div><dt>Tipo de viagem</dt><dd>{{ objeto.get_tipo_display }}</dd></div>
+                        <div><dt>Viagem relacionada</dt><dd>{% if objeto.viagem_relacionada_id %}<a href="{% url 'viagem_detail' objeto.viagem_relacionada_id %}">#{{ objeto.viagem_relacionada_id|stringformat:"03d" }} — {{ objeto.viagem_relacionada.status }}</a>{% elif objeto.viagem_de_volta %}<a href="{% url 'viagem_detail' objeto.viagem_de_volta.pk %}">#{{ objeto.viagem_de_volta.pk|stringformat:"03d" }} — {{ objeto.viagem_de_volta.status }}</a>{% else %}Nenhuma{% endif %}</dd></div>
+                        <div><dt>Origem</dt><dd>{{ objeto.origem }}</dd></div>
+                        <div><dt>Destino</dt><dd>{{ objeto.destino }}</dd></div>
+                        <div><dt>Data de saída</dt><dd>{{ objeto.data_saida|date:"d/m/Y"|default:"Pendente" }}</dd></div>
+                        <div><dt>Data de chegada</dt><dd>{{ objeto.data_retorno|date:"d/m/Y"|default:"Pendente" }}</dd></div>
+                        <div><dt>Hodômetro na saída</dt><dd>{% if objeto.km_saida != None %}{{ objeto.km_saida|br_number:2 }} km{% else %}Não informado{% endif %}</dd></div>
+                        <div><dt>Hodômetro na chegada</dt><dd>{% if objeto.km_chegada != None %}{{ objeto.km_chegada|br_number:2 }} km{% else %}Não informado{% endif %}</dd></div>
+                        {% if objeto.km_saida != None and objeto.km_chegada != None or objeto.distancia %}<div><dt>Distância efetiva registrada</dt><dd>{{ objeto.distancia|br_number:2 }} km</dd></div>{% endif %}
+                        <div><dt>Distância prevista</dt><dd>{% if objeto.distancia_prevista_km is not None %}{{ objeto.distancia_prevista_km|br_number:2 }} km{% else %}Ainda não calculada{% endif %}</dd></div>
+                        {% if user.is_superuser or user.usuario.tipo == 'ADMIN' %}
+                        <div><dt>Valor do frete</dt><dd>{{ objeto.valor_frete|br_currency }}</dd></div>
+                        <div><dt>Total de despesas</dt><dd>{{ objeto.total_despesas|br_currency }}</dd></div>
+                        <div><dt>Resultado</dt><dd>{{ objeto.valor_resultado|br_currency }}</dd></div>
+                        {% endif %}
+                    </dl>
+                    <div class="form-actions">
+                        {% include 'partials/record_actions.html' with detail_url='viagem_detail' update_url='viagem_update' delete_url='viagem_delete' list_url='viagem_list' can_edit=perms.viagem.change_viagem can_delete=perms.viagem.delete_viagem %}
+                    </div>
+                    {% if form_iniciar %}<form method="post" action="{% url 'viagem_iniciar' objeto.pk %}" class="trip-transition-form">{% csrf_token %}<h3>Iniciar viagem</h3>{% include 'partials/form_fields.html' with form=form_iniciar %}<button class="btn btn-success" type="submit">Iniciar viagem</button></form>{% endif %}
+                    {% if form_concluir %}<form method="post" action="{% url 'viagem_concluir' objeto.pk %}" class="trip-transition-form">{% csrf_token %}<h3>Concluir viagem</h3>{% include 'partials/form_fields.html' with form=form_concluir %}<button class="btn btn-success" type="submit">Concluir viagem</button></form>{% endif %}
+                    {% if user.is_superuser or user.usuario.tipo == 'ADMIN' %}{% if objeto.tipo == 'IDA' and not objeto.viagem_de_volta %}<a class="btn btn-default" href="{% url 'viagem_create' %}?volta_de={{ objeto.pk }}">Cadastrar viagem de volta</a>{% endif %}{% endif %}
+                </div>
+            </section>
+        </div>
+
+        <div class="col-md-6 col-sm-12">
+            <section class="x_panel trip-map-panel">
+                <div class="x_title"><h2>Rota rodoviária prevista</h2><div class="clearfix"></div></div>
+                <div class="x_content">
+                    {% if rota_mapa %}
+                    <p><strong>{{ rota_mapa.origin.name }}</strong> até <strong>{{ rota_mapa.destination.name }}</strong></p>
+                    <p>Distância prevista: <strong>{{ rota_mapa.distance_km|br_number:2 }} km</strong></p>
+                    <div id="trip-route-map" role="application" aria-label="Mapa da rota prevista entre origem e destino">
+                        <div id="trip-route-map-status" class="map-tile-status" role="status" aria-live="polite" hidden>
+                            Não foi possível carregar o mapa de fundo. O traçado e os marcadores da rota continuam visíveis.
+                        </div>
+                    </div>
+                    {{ rota_mapa|json_script:"trip-route-data" }}
+                    <p class="map-attribution">Rotas: © openrouteservice by HeiGIT · Mapa: © OpenStreetMap contributors</p>
+                    {% else %}
+                    <div class="alert alert-info">A rota ainda não está disponível. Confira a origem e o destino ou tente calcular novamente.</div>
+                    {% endif %}
+                    {% if form_rota %}
+                    <form method="post" action="{% url 'viagem_recalcular_rota' objeto.pk %}" class="trip-route-form" id="trip-route-form">
+                        {% csrf_token %}
+                        <p>Confira ou selecione a origem e o destino para calcular ou atualizar o percurso rodoviário.</p>
+                        {% include 'partials/form_fields.html' with form=form_rota %}
+                        <button class="btn btn-primary" type="submit">{% if rota_mapa %}Atualizar rota{% else %}Calcular rota{% endif %}</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 col-sm-12"><section class="x_panel"><div class="x_title"><h2>Abastecimentos da viagem #{{ objeto.pk|stringformat:"03d" }}</h2><div class="clearfix"></div></div><div class="x_content"><ul class="list-unstyled">{% for abastecimento in abastecimentos %}<li>{{ abastecimento.data|date:"d/m/Y" }} — {{ abastecimento.nome_posto|default:"Posto não informado" }} — {{ abastecimento.litros|br_number }} L ({{ abastecimento.tipo_combustivel }})</li>{% empty %}<li>Nenhum abastecimento registrado.</li>{% endfor %}</ul></div></section></div>
+        {% if cargas %}<div class="col-md-6 col-sm-12"><section class="x_panel"><div class="x_title"><h2>Cargas</h2><div class="clearfix"></div></div><div class="x_content"><ul class="list-unstyled">{% for carga in cargas %}<li>{{ carga.descricao }} — {{ carga.peso|kg_to_tons }} t · {{ carga.valor|br_currency }}{% if carga.observacao %} — {{ carga.observacao }}{% endif %}</li>{% empty %}<li>Nenhuma carga vinculada.</li>{% endfor %}</ul></div></section></div>{% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if form_rota %}<script src="{% static 'js/viagem-autocomplete.js' %}" defer></script>{% endif %}
+{% if rota_mapa %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="{% static 'js/viagem-mapa.js' %}" defer></script>
+{% endif %}
+{% endblock %}

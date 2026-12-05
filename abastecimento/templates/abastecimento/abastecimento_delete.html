@@ -1,10 +1,11 @@
 {% extends 'crud/delete.html' %}
+{% load formatos %}
 {% block title %}Excluir abastecimento | Controle de Frota{% endblock %}
 {% block record_heading %}Excluir abastecimento{% endblock %}
 {% block record_fields %}
     <div><dt>Veículo</dt><dd>{{ objeto.veiculo }}</dd></div>
-    <div><dt>Litros</dt><dd>{{ objeto.litros }}</dd></div>
-    <div><dt>Valor</dt><dd>R$ {{ objeto.valor|floatformat:2 }}</dd></div>
+    <div><dt>Litros</dt><dd>{{ objeto.litros|br_number }} L</dd></div>
+    <div><dt>Valor</dt><dd>{{ objeto.valor|br_currency }}</dd></div>
     <div><dt>Data</dt><dd>{{ objeto.data|date:"d/m/Y" }}</dd></div>
     <div><dt>Combustível</dt><dd>{{ objeto.tipo_combustivel }}</dd></div>
 {% endblock %}

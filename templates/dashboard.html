@@ -1,5 +1,6 @@
 
 {% extends 'base.html' %}
+{% load formatos %}
 {% load static %}
 
 {% block title %}Página principal | Controle de Frota{% endblock %}
@@ -9,6 +10,20 @@
 {% endblock %}
 
 {% block content %}
+{% if employee_dashboard %}
+<div class="fleet-dashboard">
+    <div class="fleet-dashboard-heading"><div><h1>Minha página inicial</h1><p>Consulte seu veículo e suas viagens.</p></div></div>
+    <section class="fleet-welcome"><span class="fleet-welcome-eyebrow">ÁREA DO FUNCIONÁRIO</span><h2>Olá, {{ user.usuario.nome|default:user.username }}!</h2><p>Estas informações são do seu cadastro.</p></section>
+    <div class="fleet-dashboard-columns">
+        <section class="fleet-panel"><div class="fleet-panel-heading"><h2><i class="fa fa-truck" aria-hidden="true"></i> Meu veículo</h2></div>
+            {% if veiculo_proprio %}<dl><div><dt>Placa</dt><dd>{{ veiculo_proprio.placa }}</dd></div><div><dt>Modelo</dt><dd>{{ veiculo_proprio.modelo }}</dd></div><div><dt>Marca</dt><dd>{{ veiculo_proprio.marca }}</dd></div><div><dt>Cor</dt><dd>{{ veiculo_proprio.cor|default:"Não informada" }}</dd></div><div><dt>Ano</dt><dd>{{ veiculo_proprio.ano }}</dd></div><div><dt>Quilometragem</dt><dd>{{ veiculo_proprio.quilometragem }}</dd></div><div><dt>Situação operacional</dt><dd>{{ veiculo_proprio.situacao_operacional }}</dd></div></dl>{% else %}<p class="fleet-empty">Nenhum veículo foi associado ao seu cadastro.</p>{% endif %}
+        </section>
+        <section class="fleet-panel"><div class="fleet-panel-heading"><h2><i class="fa fa-road" aria-hidden="true"></i> Minhas viagens</h2></div>
+            <ul class="fleet-panel-list">{% for viagem in viagens_recentes %}<li><a href="{% url 'viagem_detail' viagem.pk %}"><span>{{ viagem.origem }} → {{ viagem.destino }}<small>{{ viagem.data_saida|date:"d/m/Y" }} · {{ viagem.status }}</small></span></a></li>{% empty %}<li class="fleet-empty">Nenhuma viagem atribuída.</li>{% endfor %}</ul>
+        </section>
+    </div>
+</div>
+{% else %}
 <div class="fleet-dashboard">
     <div class="fleet-dashboard-heading">
         <div>
@@ -136,7 +151,7 @@
                                     {{ despesa.data|date:"d/m/Y" }}
                                 </small>
                             </span>
-                            <strong>R$ {{ despesa.valor|floatformat:2 }}</strong>
+                            <strong>{{ despesa.valor|br_currency }}</strong>
                         </a>
                     </li>
                     {% empty %}
@@ -204,4 +219,5 @@
         </div>
     </div>
 </div>
+{% endif %}
 {% endblock %}

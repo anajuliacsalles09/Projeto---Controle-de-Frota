@@ -1,8 +1,26 @@
 from django import forms
+
+from controle_frota.forms import BrazilianFloatField, BrazilianNumberInput
 from .models import Manutencao
 
 
 class ManutencaoForm(forms.ModelForm):
+    valor = BrazilianFloatField(
+        label='Valor (R$)',
+        widget=BrazilianNumberInput(
+            attrs={'class': 'form-control', 'step': '0.01', 'placeholder': '0,00'},
+            decimal_places=2,
+        ),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['status'].required = False
+        if not self.instance.pk:
+            self.fields['status'].initial = Manutencao.ATIVA
+
+    def clean_status(self):
+        return self.cleaned_data.get('status') or Manutencao.ATIVA
 
     class Meta:
         model = Manutencao
@@ -13,7 +31,9 @@ class ManutencaoForm(forms.ModelForm):
             'descricao',
             'data',
             'valor',
+            'status',
         ]
+        labels = {'valor': 'Valor (R$)'}
 
         widgets = {
             'veiculo': forms.Select(attrs={
@@ -40,4 +60,5 @@ class ManutencaoForm(forms.ModelForm):
                 'step': '0.01',
                 'placeholder': 'Valor da manutenção'
             }),
+            'status': forms.Select(attrs={'class': 'form-control'}),
         }

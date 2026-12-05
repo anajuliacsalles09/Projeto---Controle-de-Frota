@@ -1,4 +1,5 @@
 {% extends 'crud/detail.html' %}
+{% load formatos %}
 {% block title %}Detalhes da despesa | Controle de Frota{% endblock %}
 {% block record_heading %}Detalhes da despesa{% endblock %}
 {% block record_panel_title %}Dados da despesa{% endblock %}
@@ -6,7 +7,7 @@
     <div><dt>Viagem</dt><dd>{{ objeto.viagem }}</dd></div>
     <div><dt>Tipo</dt><dd>{{ objeto.tipo }}</dd></div>
     <div><dt>Descrição</dt><dd>{{ objeto.descricao }}</dd></div>
-    <div><dt>Valor</dt><dd>R$ {{ objeto.valor|floatformat:2 }}</dd></div>
+    <div><dt>Valor</dt><dd>{{ objeto.valor|br_currency }}</dd></div>
     <div><dt>Data</dt><dd>{{ objeto.data|date:"d/m/Y" }}</dd></div>
 {% endblock %}
 {% block record_actions %}{% include 'partials/record_actions.html' with detail_url='despesa_detail' update_url='despesa_update' delete_url='despesa_delete' list_url='despesa_list' can_edit=perms.despesa.change_despesa can_delete=perms.despesa.delete_despesa %}{% endblock %}

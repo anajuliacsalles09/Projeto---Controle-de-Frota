@@ -1,5 +1,6 @@
 
 {% extends 'base.html' %}
+{% load formatos %}
 
 {% block title %}Despesas | Controle de Frota{% endblock %}
 
@@ -31,7 +32,7 @@
                     </div>
                     <div class="col-xs-9">
                         <h2>
-                            R$ {{ total_despesas|default:"0,00" }}
+                            {{ total_despesas|default:"0"|br_currency }}
                         </h2>
                         <span>Total de despesas</span>
                     </div>
@@ -96,7 +97,7 @@
                                 <td>{{ objeto.viagem }}</td>
                                 <td>{{ objeto.tipo }}</td>
                                 <td>{{ objeto.descricao }}</td>
-                                <td>R$ {{ objeto.valor|floatformat:2 }}</td>
+                                <td>{{ objeto.valor|br_currency }}</td>
                                 <td>{{ objeto.data|date:"d/m/Y" }}</td>
 
                                 <td>{% include 'partials/record_actions.html' with compact=True show_view=True detail_url='despesa_detail' update_url='despesa_update' delete_url='despesa_delete' list_url='despesa_list' can_edit=perms.despesa.change_despesa can_delete=perms.despesa.delete_despesa %}</td>

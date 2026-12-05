@@ -5,6 +5,15 @@ from django.contrib.auth.models import User
 
 class Usuario(User):
 
+    veiculo = models.OneToOneField(
+        'veiculo.Veiculo',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='funcionario',
+        verbose_name='Veículo',
+    )
+
     TIPOS_USUARIO = [
         ('ADMIN', 'Administrador'),
         ('FUNCIONARIO', 'Funcionário'),

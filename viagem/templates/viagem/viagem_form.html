@@ -1,6 +1,67 @@
-{% extends 'crud/form.html' %}
+{% extends 'base.html' %}
+{% load static %}
+
 {% block title %}{% if objeto %}Editar viagem{% else %}Cadastrar viagem{% endif %} | Controle de Frota{% endblock %}
-{% block form_heading %}{% if objeto %}Editar viagem{% else %}Cadastrar viagem{% endif %}{% endblock %}
-{% block form_panel_title %}Dados da viagem{% endblock %}
-{% block form_description %}O resultado é calculado automaticamente: valor do frete menos as despesas vinculadas à viagem.{% endblock %}
-{% block form_actions %}{% include 'partials/form_actions.html' with cancel_url='viagem_list' %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="{% static 'css/viagem-autocomplete.css' %}">
+<link rel="stylesheet" href="{% static 'css/viagem-mapa.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="standard-page trip-form-page">
+    <div class="page-title">
+        <div class="title_left">
+            <h3>{% if objeto %}Editar viagem #{{ objeto.pk|stringformat:"03d" }}{% else %}Cadastrar viagem{% endif %}</h3>
+            <p>Selecione origem e destino para visualizar automaticamente a rota prevista.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 col-sm-12">
+            <section class="x_panel standard-form-panel">
+                <div class="x_title"><h2>Dados da viagem</h2><div class="clearfix"></div></div>
+                <div class="x_content">
+                    <form method="post" class="standard-form" id="trip-route-form"
+                          data-route-preview-url="{{ route_preview_url }}"
+                          data-tile-url="{{ tile_url }}">
+                        {% csrf_token %}
+                        {% include 'partials/form_fields.html' %}
+                        <div class="standard-field trip-predicted-distance-field">
+                            <label for="trip-form-route-distance">Distância prevista</label>
+                            <output id="trip-form-route-distance" aria-live="polite">Selecione origem e destino.</output>
+                        </div>
+                        <div class="form-actions">
+                            {% include 'partials/form_actions.html' with cancel_url='viagem_list' %}
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </div>
+
+        <div class="col-md-6 col-sm-12">
+            <section class="x_panel trip-route-preview-panel">
+                <div class="x_title"><h2>Prévia da rota rodoviária</h2><div class="clearfix"></div></div>
+                <div class="x_content">
+                    <p class="trip-route-preview-distance">Distância prevista: <strong id="trip-route-preview-distance">Aguardando as cidades.</strong></p>
+                    <div id="trip-route-preview-message" class="trip-route-preview-message" role="status" aria-live="polite" hidden></div>
+                    <div id="trip-route-preview-map" role="application" aria-label="Prévia do percurso rodoviário entre origem e destino">
+                        <div id="trip-route-preview-tile-status" class="map-tile-status" role="status" aria-live="polite" hidden>
+                            O mapa de fundo está indisponível; o percurso e os marcadores continuam visíveis.
+                        </div>
+                    </div>
+                    <p class="map-attribution">Rotas: © openrouteservice by HeiGIT · Mapa: © OpenStreetMap contributors</p>
+                    <button type="button" id="trip-route-preview-retry" class="btn btn-default btn-sm" hidden>Tentar calcular novamente</button>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="{% static 'js/viagem-autocomplete.js' %}" defer></script>
+<script src="{% static 'js/viagem-form-mapa.js' %}" defer></script>
+{% endblock %}
