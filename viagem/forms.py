@@ -4,7 +4,7 @@ from django.urls import reverse
 from controle_frota.forms import BrazilianDecimalField, BrazilianFloatField, BrazilianNumberInput
 from usuario.models import Usuario
 from .models import Viagem
-from .routing import InvalidCitySelection, resolve_city_selection, sign_saved_city_selection
+from .models import InvalidCitySelection, resolve_city_selection, sign_saved_city_selection
 
 
 def _configure_city_autocomplete(form):
@@ -138,7 +138,7 @@ class ViagemForm(forms.ModelForm):
             and funcionario.veiculo_id != self.instance.veiculo_id
         ):
             from django.core.exceptions import ValidationError
-            from carga.capacidade import validar_capacidade_viagem
+            from carga.models import validar_capacidade_viagem
             from veiculo.models import Veiculo
             try:
                 validar_capacidade_viagem(

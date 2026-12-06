@@ -112,7 +112,7 @@
                                 <td>{{ objeto.quilometragem_rodada_sistema|br_number }} km</td>
                                 <td>{{ objeto.quilometragem_atual_estimada|br_number }} km</td>
                                 <td>{{ objeto.funcionario.nome|default:"Não atribuído" }}</td>
-                                <td>{{ objeto.situacao_operacional }}</td>
+                                <td>{% status_badge objeto.situacao_operacional 'veiculo' %}</td>
 
                                 <td>
                                     {% include 'partials/record_actions.html' with compact=True show_view=True detail_url='veiculo_detail' update_url='veiculo_update' delete_url='veiculo_delete' list_url='veiculo_list' can_edit=perms.veiculo.change_veiculo can_delete=perms.veiculo.delete_veiculo %}

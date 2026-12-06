@@ -17,6 +17,7 @@
 
         let debounceTimer;
         let requestController;
+        let searchSequence = 0;
 
         function closeList() {
             list.replaceChildren();
@@ -63,7 +64,7 @@
             input.setAttribute('aria-expanded', 'true');
         }
 
-        async function searchCities(query) {
+        async function searchCities(query, sequence) {
             const cacheKey = query.trim().toLocaleLowerCase('pt-BR');
             if (responseCache.has(cacheKey)) {
                 showResults(responseCache.get(cacheKey));
@@ -80,20 +81,24 @@
                     signal: requestController.signal
                 });
                 const data = await response.json();
+                if (sequence !== searchSequence) return;
                 if (!response.ok && !data.error) {
                     data.error = 'Não foi possível buscar cidades agora.';
                 }
-                if (responseCache.size >= 50) responseCache.delete(responseCache.keys().next().value);
-                responseCache.set(cacheKey, data);
+                if (response.ok && !data.error) {
+                    if (responseCache.size >= 50) responseCache.delete(responseCache.keys().next().value);
+                    responseCache.set(cacheKey, data);
+                }
                 showResults(data);
             } catch (error) {
-                if (error.name !== 'AbortError') {
+                if (error.name !== 'AbortError' && sequence === searchSequence) {
                     showResults({ error: 'Serviço de busca indisponível. Tente novamente.' });
                 }
             }
         }
 
         function scheduleSearch() {
+            const sequence = ++searchSequence;
             window.clearTimeout(debounceTimer);
             if (requestController) requestController.abort();
             const query = input.value.trim();
@@ -102,7 +107,7 @@
                 return;
             }
             debounceTimer = window.setTimeout(function () {
-                searchCities(query);
+                searchCities(query, sequence);
             }, 350);
         }
 
@@ -112,6 +117,9 @@
         });
         input.addEventListener('keydown', function (event) {
             if (event.key === 'Escape') closeList();
+        });
+        input.addEventListener('focus', function () {
+            if (!token.value) scheduleSearch();
         });
         document.addEventListener('click', function (event) {
             if (!wrapper.contains(event.target)) closeList();

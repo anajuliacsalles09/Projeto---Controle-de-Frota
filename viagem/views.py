@@ -1,3 +1,4 @@
+from django.db.models.deletion import ProtectedError
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
@@ -5,8 +6,8 @@ from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError, transaction
-from usuario.permissions import is_administrator
-from django.db.models import Sum
+from usuario.models import is_administrator
+from django.db.models import Q
 from django.conf import settings
 from django.http import JsonResponse
 from django.utils import timezone
@@ -18,7 +19,7 @@ from .forms import (
     ViagemForm, IniciarViagemForm, ConcluirViagemForm, RecalcularRotaForm,
     AjustarDistanciaViagemForm,
 )
-from .routing import (
+from .models import (
     calculate_route, city_suggestions, city_match_is_exact,
     sign_city_selection, sign_saved_city_selection, resolve_city_selection,
     InvalidCitySelection, RouteServiceError,
@@ -126,33 +127,58 @@ def viagem_city_suggestions(request):
     })
 
 
+def preparar_acoes_viagens_funcionario(viagens, perfil):
+    from manutencao.models import Manutencao
+    viagens = list(viagens)
+    veiculos = {viagem.veiculo_id for viagem in viagens}
+    em_manutencao = set(Manutencao.objects.filter(
+        veiculo_id__in=veiculos, status=Manutencao.ATIVA,
+    ).values_list('veiculo_id', flat=True))
+    ativas = list(Viagem.objects.filter(
+        Q(usuario_id=getattr(perfil, 'pk', None)) | Q(veiculo_id__in=veiculos),
+        status=Viagem.EM_ANDAMENTO,
+    ).values('usuario_id', 'veiculo_id'))
+    motorista_ocupado = any(viagem['usuario_id'] == getattr(perfil, 'pk', None) for viagem in ativas)
+    veiculos_ocupados = {viagem['veiculo_id'] for viagem in ativas}
+    for viagem in viagens:
+        motivo = ''
+        if viagem.status == Viagem.PENDENTE:
+            if perfil is None or viagem.veiculo_id != perfil.veiculo_id:
+                motivo = 'Esta viagem não utiliza o veículo atualmente associado ao seu cadastro.'
+            elif viagem.veiculo_id in em_manutencao:
+                motivo = 'Veículo indisponível: há uma manutenção ativa.'
+            elif motorista_ocupado or viagem.veiculo_id in veiculos_ocupados:
+                motivo = 'Conclua a viagem em andamento antes de iniciar outra.'
+            elif not viagem.rota_valida:
+                motivo = 'Aguardando uma rota rodoviária válida para iniciar.'
+        viagem.bloqueio_inicio = motivo
+    return viagens
+
+
 @login_required
 @permission_required('viagem.view_viagem', raise_exception=True)
 def viagem_list(request):
-    objetos = Viagem.objects.all()
-    if not is_administrator(request.user):
+    administrador = is_administrator(request.user)
+    objetos = Viagem.objects.select_related('usuario', 'veiculo')
+    if not administrador:
         objetos = objetos.filter(usuario_id=request.user.pk)
 
     quantidade_viagens = objetos.count()
 
     viagens_em_andamento = objetos.filter(
-        status__iexact='Em andamento'
+        status=Viagem.EM_ANDAMENTO,
     ).count()
-
-    total_fretes = objetos.aggregate(
-        total=Sum('valor_frete')
-    )['total'] or 0
-
-    total_resultado = objetos.aggregate(
-        total=Sum('valor_resultado')
-    )['total'] or 0
-
+    viagens_pendentes = objetos.filter(status=Viagem.PENDENTE).count()
+    if not administrador:
+        objetos = preparar_acoes_viagens_funcionario(
+            objetos.select_related('veiculo', 'rota_cache'), getattr(request.user, 'usuario', None),
+        )
     return render(request, 'viagem/viagem_list.html', {
         'objetos': objetos,
+        'administrador': administrador,
         'quantidade_viagens': quantidade_viagens,
         'viagens_em_andamento': viagens_em_andamento,
-        'total_fretes': total_fretes,
-        'total_resultado': total_resultado
+        'viagens_pendentes': viagens_pendentes,
     })
 
 
@@ -189,7 +215,9 @@ def viagem_create(request):
                     'tile_url': settings.OPENSTREETMAP_TILE_URL,
                 })
             messages.success(request, 'Viagem cadastrada com sucesso!')
-            return redirect('viagem_list')
+            if request.user.has_perm('carga.add_carga'):
+                return redirect(f"{reverse('carga_create')}?viagem={objeto.pk}")
+            return redirect('viagem_detail', pk=objeto.pk)
         else:
             messages.error(request, 'Não foi possível cadastrar. Verifique os campos.')
     else:
@@ -209,7 +237,7 @@ def viagem_create(request):
                 ) if ida.origem_latitude is not None and ida.origem_longitude is not None else '',
                 'tipo': Viagem.VOLTA,
                 'viagem_relacionada': ida.pk,
-                'valor_frete': ida.valor_frete,
+                'valor_frete': 0,
             })
 
     return render(request, 'viagem/viagem_form.html', {
@@ -222,14 +250,20 @@ def viagem_create(request):
 @login_required
 @permission_required('viagem.view_viagem', raise_exception=True)
 def viagem_detail(request, pk):
-    objetos = Viagem.objects.all()
-    if not is_administrator(request.user):
+    administrador = is_administrator(request.user)
+    objetos = Viagem.objects.select_related('usuario', 'veiculo', 'rota_cache')
+    if not administrador:
         objetos = objetos.filter(usuario_id=request.user.pk)
     objeto = get_object_or_404(objetos, pk=pk)
-    contexto = _contexto_detalhe_viagem(objeto, is_administrator(request.user))
-    if not is_administrator(request.user):
+    contexto = _contexto_detalhe_viagem(objeto, administrador)
+    if not administrador:
         if objeto.status == Viagem.PENDENTE:
+            preparar_acoes_viagens_funcionario([objeto], getattr(request.user, 'usuario', None))
+            contexto['bloqueio_inicio'] = objeto.bloqueio_inicio
             contexto['form_iniciar'] = IniciarViagemForm()
+            if contexto['bloqueio_inicio']:
+                for field in contexto['form_iniciar'].fields.values():
+                    field.disabled = True
         elif objeto.status == Viagem.EM_ANDAMENTO:
             contexto['form_concluir'] = ConcluirViagemForm(viagem=objeto)
     elif objeto.status == Viagem.CONCLUIDA:
@@ -240,21 +274,45 @@ def viagem_detail(request, pk):
 
 
 def _contexto_detalhe_viagem(objeto, administrador, form_rota=None):
+    from .models import resumo_financeiro_viagem
     from despesa.models import Despesa
-    objeto.total_despesas = Despesa.calcular_total(objeto)
-    contexto = {'objeto': objeto}
+    financeiro = resumo_financeiro_viagem(objeto)
+    objeto.total_despesas = financeiro['total_despesas']
+    objeto.valor_resultado = financeiro['resultado_financeiro']
+    contexto = {
+        'objeto': objeto,
+        'administrador': administrador,
+        'veiculo_em_manutencao': objeto.veiculo.situacao_operacional == 'Em manutenção',
+        'pode_editar_viagem': administrador and objeto.status == Viagem.PENDENTE,
+        'pode_excluir_viagem': administrador and objeto.status == Viagem.PENDENTE and objeto.km_saida is None,
+    }
+    contexto['resumo_operacional'] = {
+        campo: financeiro[campo] for campo in (
+            'distancia_prevista_km', 'peso_total_kg', 'ocupacao_percentual', 'litros_abastecidos',
+        )
+    }
+    relacionada = objeto.viagem_relacionada if objeto.viagem_relacionada_id else getattr(objeto, 'viagem_de_volta', None)
+    contexto['tem_viagem_relacionada'] = relacionada is not None
+    contexto['viagem_relacionada_visivel'] = (
+        relacionada if relacionada and (administrador or relacionada.usuario_id == objeto.usuario_id) else None
+    )
+    contexto['despesas'] = Despesa.objects.filter(viagem=objeto).order_by('data', 'pk')
     from carga.models import Carga
     contexto['abastecimentos'] = objeto.abastecimentos.select_related('veiculo').order_by('data', 'pk')
     contexto['cargas'] = Carga.objects.filter(viagem=objeto).order_by('pk')
-    from carga.capacidade import resumo_capacidade_viagem
+    from carga.models import resumo_capacidade_viagem
     contexto['capacidade'] = resumo_capacidade_viagem(objeto)
     if administrador:
+        from .models import resumo_financeiro_ida_volta
+        contexto['financeiro'] = financeiro
+        contexto['consolidado_ida_volta'] = resumo_financeiro_ida_volta(objeto)
         contexto['form_rota'] = form_rota or RecalcularRotaForm(viagem=objeto)
         contexto['historico_quilometragem_viagem'] = objeto.historico_quilometragem.select_related('responsavel')
     contexto['rota_mapa'] = None
     if objeto.rota_cache_id:
         rota = objeto.rota_cache
         contexto['rota_mapa'] = {
+            'tile_url': settings.OPENSTREETMAP_TILE_URL,
             'geometry': rota.geometria,
             'origin': {'name': rota.origem_nome, 'lat': rota.origem_latitude, 'lon': rota.origem_longitude},
             'destination': {'name': rota.destino_nome, 'lat': rota.destino_latitude, 'lon': rota.destino_longitude},
@@ -325,13 +383,39 @@ def viagem_delete(request, pk):
     objeto = get_object_or_404(Viagem, pk=pk)
 
     if request.method == 'POST':
-        objeto.delete()
+        try:
+            with transaction.atomic():
+                objeto.delete()
+        except ProtectedError:
+            messages.error(request, 'Este registro possui vínculos ou histórico operacional e não pode ser excluído.')
+            return redirect('viagem_detail', pk=objeto.pk)
         messages.success(request, 'Viagem excluída com sucesso!')
         return redirect('viagem_list')
 
     return render(request, 'viagem/viagem_confirm_delete.html', {
         'objeto': objeto
     })
+
+
+@login_required
+@permission_required('viagem.change_viagem', raise_exception=True)
+def viagem_cancelar(request, pk):
+    if not is_administrator(request.user) or request.method != 'POST':
+        raise PermissionDenied
+    from veiculo.models import Veiculo
+    objeto = get_object_or_404(Viagem, pk=pk)
+    with transaction.atomic():
+        Veiculo.objects.select_for_update().get(pk=objeto.veiculo_id)
+        objeto = Viagem.objects.select_for_update().get(pk=pk)
+        if objeto.status == Viagem.CONCLUIDA:
+            messages.error(request, 'Uma viagem concluída deve permanecer no histórico e não pode ser cancelada.')
+        elif objeto.status == Viagem.CANCELADA:
+            messages.info(request, 'Esta viagem já foi cancelada.')
+        else:
+            objeto.status = Viagem.CANCELADA
+            objeto.save(update_fields=['status'])
+            messages.success(request, 'Viagem cancelada. A distância não será contabilizada na quilometragem.')
+    return redirect('viagem_detail', pk=pk)
 
 
 @login_required
@@ -414,6 +498,8 @@ def viagem_iniciar(request, pk):
         messages.success(request, 'Viagem iniciada. A quilometragem de sa?da foi estimada pelo sistema.')
     except IntegrityError:
         messages.error(request, 'Voc? ou o ve?culo j? possui uma viagem em andamento.')
+    except ValidationError as error:
+        messages.error(request, ' '.join(error.messages))
     return redirect('viagem_detail', pk=viagem.pk)
 
 
@@ -465,7 +551,7 @@ def viagem_ajustar_quilometragem(request, pk):
     form = AjustarDistanciaViagemForm(request.POST)
     if form.is_valid():
         from veiculo.models import Veiculo
-        from veiculo.quilometragem import reprocessar_leituras_apos_ajuste
+        from veiculo.models import reprocessar_leituras_apos_ajuste
         try:
             with transaction.atomic():
                 veiculo = Veiculo.objects.select_for_update().get(pk=viagem.veiculo_id)

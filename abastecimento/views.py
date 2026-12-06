@@ -1,10 +1,12 @@
+from django.db import transaction
+from django.db.models.deletion import ProtectedError
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib import messages
 from django.db.models import Sum
-from django.core.exceptions import PermissionDenied
-from usuario.permissions import is_administrator
+from django.core.exceptions import PermissionDenied, ValidationError
+from usuario.models import is_administrator
 from viagem.models import Viagem
 
 from .models import Abastecimento
@@ -58,9 +60,13 @@ def abastecimento_create(request):
             if not administrador:
                 objeto.viagem = viagem_ativa
                 objeto.veiculo = viagem_ativa.veiculo
-            objeto.save()
-            messages.success(request, 'Abastecimento cadastrado com sucesso!')
-            return redirect('abastecimento_list')
+            try:
+                objeto.save()
+            except ValidationError as error:
+                form.add_error(None, ' '.join(error.messages))
+            else:
+                messages.success(request, 'Abastecimento cadastrado com sucesso!')
+                return redirect('abastecimento_list')
         else:
             messages.error(request, 'Não foi possível cadastrar. Verifique os campos.')
     else:
@@ -95,9 +101,13 @@ def abastecimento_update(request, pk):
         form = AbastecimentoForm(request.POST, instance=objeto)
 
         if form.is_valid():
-            form.save()
-            messages.success(request, 'Abastecimento atualizado com sucesso!')
-            return redirect('abastecimento_detail', pk=objeto.pk)
+            try:
+                form.save()
+            except ValidationError as error:
+                form.add_error(None, ' '.join(error.messages))
+            else:
+                messages.success(request, 'Abastecimento atualizado com sucesso!')
+                return redirect('abastecimento_detail', pk=objeto.pk)
         else:
             messages.error(request, 'Não foi possível atualizar. Verifique os campos.')
     else:
@@ -117,7 +127,12 @@ def abastecimento_delete(request, pk):
     objeto = get_object_or_404(Abastecimento, pk=pk)
 
     if request.method == 'POST':
-        objeto.delete()
+        try:
+            with transaction.atomic():
+                objeto.delete()
+        except ProtectedError:
+            messages.error(request, 'Este registro possui vínculos ou histórico operacional e não pode ser excluído.')
+            return redirect('abastecimento_detail', pk=objeto.pk)
         messages.success(request, 'Abastecimento excluído com sucesso!')
         return redirect('abastecimento_list')
 

@@ -4,9 +4,9 @@
 {% block record_heading %}Detalhes da manutenção{% endblock %}
 {% block record_panel_title %}Dados da manutenção{% endblock %}
 {% block record_fields %}
-    <div><dt>Situação</dt><dd>{{ objeto.get_status_display }}</dd></div>
+    <div><dt>Situação</dt><dd>{% status_badge objeto.status 'manutencao' %}</dd></div>
     <div><dt>Veículo</dt><dd>{{ objeto.veiculo }}</dd></div>
-    <div><dt>Tipo</dt><dd>{{ objeto.tipo }}</dd></div>
+    <div><dt>Tipo</dt><dd>{% status_badge objeto.tipo 'tipo_manutencao' %}</dd></div>
     <div><dt>Descrição</dt><dd>{{ objeto.descricao }}</dd></div>
     <div><dt>Data</dt><dd>{{ objeto.data|date:"d/m/Y" }}</dd></div>
     <div><dt>Valor</dt><dd>{{ objeto.valor|br_currency }}</dd></div>

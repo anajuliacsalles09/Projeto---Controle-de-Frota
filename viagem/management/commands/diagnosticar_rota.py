@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
-from viagem.routing import PROFILE, TIMEOUT_SECONDS, RouteServiceError, diagnose_route
+from viagem.models import PROFILE, TIMEOUT_SECONDS, RouteServiceError, diagnose_route
 
 
 class Command(BaseCommand):
@@ -12,13 +12,18 @@ class Command(BaseCommand):
         parser.add_argument('--destination', default='Belo Horizonte – MG')
 
     def handle(self, *args, **options):
-        self.stdout.write('Diagnóstico da integração OpenRouteService/HeiGIT')
-        self.stdout.write(
-            'Chave disponível no processo Django: '
-            + ('sim (valor oculto)' if settings.OPENROUTESERVICE_API_KEY else 'não')
-        )
-        self.stdout.write('Autenticação: cabeçalho Authorization (valor oculto)')
-        self.stdout.write(f'Perfil: {PROFILE}')
+        if settings.ROUTE_PROVIDER == 'valhalla':
+            self.stdout.write('Diagnóstico da integração Valhalla/FOSSGIS')
+            self.stdout.write('Busca de municípios: base local. Rotas sem chave de API.')
+            self.stdout.write('Perfil: truck')
+        else:
+            self.stdout.write('Diagnóstico da integração OpenRouteService/HeiGIT')
+            self.stdout.write(
+                'Chave disponível no processo Django: '
+                + ('sim (valor oculto)' if settings.OPENROUTESERVICE_API_KEY else 'não')
+            )
+            self.stdout.write('Autenticação: cabeçalho Authorization (valor oculto)')
+            self.stdout.write(f'Perfil: {PROFILE}')
         self.stdout.write(f'Timeout por chamada: {TIMEOUT_SECONDS} s')
 
         try:

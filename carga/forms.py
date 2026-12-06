@@ -27,10 +27,18 @@ class CargaForm(forms.ModelForm):
             decimal_places=2,
         ),
     )
+    frete = BrazilianDecimalField(
+        label='Frete desta carga (R$)', required=False, min_value=0,
+        max_digits=14, decimal_places=2,
+        widget=BrazilianNumberInput(
+            attrs={'class': 'form-control', 'step': '0.01', 'min': '0', 'placeholder': '0,00'},
+            decimal_places=2,
+        ),
+    )
 
     class Meta:
         model = Carga
-        fields = ['viagem', 'descricao', 'peso_t', 'valor', 'observacao']
+        fields = ['viagem', 'descricao', 'peso_t', 'valor', 'frete', 'observacao']
         labels = {'valor': 'Valor da carga (R$)'}
         widgets = {
             'viagem': forms.Select(attrs={'class': 'form-control'}),
@@ -59,7 +67,7 @@ class CargaForm(forms.ModelForm):
                 self.initial['viagem'] = viagem_contextual.pk
         viagem_referencia = viagem_contextual or (self.instance.viagem if self.instance.pk else None)
         if viagem_referencia is not None:
-            from .capacidade import resumo_capacidade_viagem
+            from .models import resumo_capacidade_viagem
             resumo = resumo_capacidade_viagem(viagem_referencia)
             peso_atual = Decimal(str(self.instance.peso)) if self.instance.pk and self.instance.viagem_id == viagem_referencia.pk else Decimal('0')
             disponivel = max(resumo.disponivel_kg + peso_atual, Decimal('0')) / Decimal('1000')
@@ -74,6 +82,9 @@ class CargaForm(forms.ModelForm):
                 'peso_t',
                 Decimal(str(self.instance.peso)) / Decimal('1000'),
             )
+            self.initial.setdefault('frete', self.instance.frete)
+        else:
+            self.fields['frete'].required = True
 
     def clean(self):
         cleaned = super().clean()
@@ -81,7 +92,7 @@ class CargaForm(forms.ModelForm):
         peso_t = cleaned.get('peso_t')
         capacidade_mudou = not self.instance.pk or bool({'viagem', 'peso_t'} & set(self.changed_data))
         if capacidade_mudou and viagem is not None and peso_t is not None:
-            from .capacidade import validar_peso_carga
+            from .models import validar_peso_carga
             try:
                 validar_peso_carga(
                     viagem,

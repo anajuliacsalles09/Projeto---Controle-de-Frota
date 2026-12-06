@@ -6,7 +6,10 @@
                     aria-label="Expandir ou recolher menu lateral" aria-controls="sidebar-menu">
                 <i class="fa fa-bars" aria-hidden="true"></i>
             </button>
-            <span class="site-topbar-label">Gestão da frota</span>
+            <a href="{% url 'dashboard' %}" class="site-system-brand" aria-label="SC Transportes — página inicial">
+                <strong class="site-system-name"><span>SC</span> Transportes</strong>
+                <small>Controle de Frota</small>
+            </a>
             {% else %}
             <a href="{% url 'dashboard' %}" class="site-public-brand">
                 <i class="fa fa-truck" aria-hidden="true"></i> Controle de Frota

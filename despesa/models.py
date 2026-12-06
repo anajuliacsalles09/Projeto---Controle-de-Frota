@@ -8,13 +8,21 @@ class Despesa(models.Model):
 
     viagem = models.ForeignKey(
         'viagem.Viagem',
-        on_delete=models.CASCADE
+        on_delete=models.PROTECT,
+        null=True, blank=True,
     )
 
     tipo = models.CharField(max_length=100)
     descricao = models.CharField(max_length=255)
     valor = models.FloatField()
     data = models.DateField()
+
+    def save(self, *args, **kwargs):
+        from viagem.models import validar_alteracao_vinculo_viagem
+        if self.pk:
+            anterior = Despesa.objects.filter(pk=self.pk).values_list('viagem_id', flat=True).first()
+            validar_alteracao_vinculo_viagem(anterior, self.viagem_id)
+        super().save(*args, **kwargs)
 
     @classmethod
     def calcular_total(cls, viagem=None):

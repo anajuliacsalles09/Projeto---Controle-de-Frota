@@ -24,6 +24,7 @@ class DespesaForm(forms.ModelForm):
             'data',
         ]
         labels = {'valor': 'Valor (R$)'}
+        help_texts = {'viagem': 'Deixe em branco para uma despesa geral da empresa.'}
 
         widgets = {
             'viagem': forms.Select(attrs={

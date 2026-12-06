@@ -1,9 +1,162 @@
-{% extends 'crud/form.html' %}
-{% block title %}Entrar | Controle de Frota{% endblock %}
-{% block form_heading %}Entrar{% endblock %}
-{% block form_description %}Use seu nome de usuário e sua senha para acessar o sistema.{% endblock %}
-{% block form_panel_title %}Acesso à conta{% endblock %}
-{% block form_page_class %}auth-form-page auth-form-page-narrow{% endblock %}
-{% block form_actions %}
-<button type="submit" class="btn btn-success"><i class="fa fa-sign-in" aria-hidden="true"></i> Entrar</button>
-{% endblock %}
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Entrar | Controle de Frota</title>
+
+    <link rel="stylesheet"
+          href="{% static 'gentelella/vendors/font-awesome/css/font-awesome.min.css' %}">
+
+    <link rel="stylesheet"
+          href="{% static 'css/login-sc.css' %}">
+
+</head>
+
+<body>
+
+    <main class="login-layout">
+
+        <section class="login-side">
+
+            <div class="login-card">
+
+                <!-- TÍTULO -->
+
+                <div class="login-brand">
+
+                    <i class="fa fa-truck"></i>
+
+                    <span>
+                        Controle de <strong>Frota</strong>
+                    </span>
+
+                </div>
+
+                <p class="login-intro">
+                    Faça login para acessar o sistema
+                </p>
+
+                <form method="post">
+
+                    {% csrf_token %}
+
+                    {% if next %}
+                        <input type="hidden"
+                               name="next"
+                               value="{{ next }}">
+                    {% endif %}
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="login-message">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    {% if form.errors %}
+                        <div class="login-error">
+                            Usuário ou senha inválidos.
+                        </div>
+                    {% endif %}
+
+                    <!-- USUÁRIO -->
+
+                    <div class="login-field">
+
+                        <i class="fa fa-user"></i>
+
+                        <input type="text"
+                               name="username"
+                               id="id_username"
+                               placeholder="Usuário"
+                               aria-label="Usuário"
+                               autocomplete="username"
+                               value="{{ form.username.value|default_if_none:'' }}"
+                               required
+                               autofocus>
+
+                    </div>
+
+                    <!-- SENHA -->
+
+                    <div class="login-field">
+
+                        <i class="fa fa-lock"></i>
+
+                        <input type="password"
+                               name="password"
+                               id="id_password"
+                               placeholder="Senha"
+                               aria-label="Senha"
+                               autocomplete="current-password"
+                               required>
+
+                        <button type="button"
+                                class="toggle-password"
+                                id="togglePassword"
+                                aria-label="Mostrar senha">
+
+                            <i class="fa fa-eye-slash"
+                               id="passwordIcon"></i>
+
+                        </button>
+
+                    </div>
+
+                    <!-- BOTÃO ENTRAR -->
+
+                    <button type="submit"
+                            class="login-button">
+
+                        <i class="fa fa-sign-in"></i>
+                        Entrar
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- MOSTRAR E OCULTAR SENHA -->
+
+    <script>
+
+        const password = document.getElementById('id_password');
+        const toggle = document.getElementById('togglePassword');
+        const icon = document.getElementById('passwordIcon');
+
+        toggle.addEventListener('click', function () {
+
+            const visible = password.type === 'password';
+
+            password.type = visible ? 'text' : 'password';
+
+            icon.className = visible
+                ? 'fa fa-eye'
+                : 'fa fa-eye-slash';
+
+            toggle.setAttribute(
+                'aria-label',
+                visible ? 'Ocultar senha' : 'Mostrar senha'
+            );
+
+        });
+
+    </script>
+
+</body>
+
+</html>

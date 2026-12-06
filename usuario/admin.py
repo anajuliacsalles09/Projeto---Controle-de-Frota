@@ -1,6 +1,6 @@
 from django.contrib import admin
 from .models import Usuario
-from .permissions import is_administrator, sync_employee_group
+from .models import is_administrator, sync_employee_group
 
 
 @admin.register(Usuario)

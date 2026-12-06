@@ -45,3 +45,34 @@ def kg_to_tons(value):
     except (InvalidOperation, ValueError, TypeError):
         return ''
     return _number(tons, decimal_places=4, trim=True)
+
+
+@register.inclusion_tag('partials/status_badge.html')
+def status_badge(value, kind='viagem', prefix=''):
+    """Apresenta os valores existentes sem transformar textos desconhecidos em status."""
+    text = str(value).strip() if value is not None else ''
+    label = text or 'Não informado'
+    tone = 'neutral'
+    if kind == 'viagem':
+        from viagem.models import Viagem
+
+        label = dict(Viagem.STATUS_CHOICES).get(text, label)
+        tone = {
+            Viagem.PENDENTE: 'danger', Viagem.EM_ANDAMENTO: 'info',
+            Viagem.CONCLUIDA: 'success', Viagem.CANCELADA: 'neutral',
+        }.get(text, tone)
+    elif kind == 'veiculo':
+        label, tone = {
+            'Parado': ('Disponível', 'success'),
+            'Em viagem': ('Em viagem', 'info'),
+            'Em manutenção': ('Em manutenção', 'warning'),
+        }.get(text, (label, tone))
+    elif kind == 'manutencao':
+        from manutencao.models import Manutencao
+
+        label = dict(Manutencao.STATUS_CHOICES).get(text, label)
+        tone = {Manutencao.ATIVA: 'info', Manutencao.CONCLUIDA: 'success'}.get(text, tone)
+    elif kind == 'tipo_manutencao':
+        # O campo é texto livre: preserva tipos cadastrados além destes três.
+        tone = {'preventiva': 'info', 'corretiva': 'danger', 'preditiva': 'yellow'}.get(text.casefold(), tone)
+    return {'status_text': label, 'status_tone': tone, 'status_prefix': prefix}

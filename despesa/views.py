@@ -1,3 +1,6 @@
+from django.db import transaction
+from django.core.exceptions import ValidationError
+from django.db.models.deletion import ProtectedError
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib import messages
@@ -29,9 +32,13 @@ def despesa_create(request):
         form = DespesaForm(request.POST)
 
         if form.is_valid():
-            form.save()
-            messages.success(request, 'Despesa cadastrada com sucesso!')
-            return redirect('despesa_list')
+            try:
+                form.save()
+            except ValidationError as error:
+                form.add_error(None, error)
+            else:
+                messages.success(request, 'Despesa cadastrada com sucesso!')
+                return redirect('despesa_list')
         else:
             messages.error(request, 'Não foi possível cadastrar. Verifique os campos.')
     else:
@@ -61,9 +68,13 @@ def despesa_update(request, pk):
         form = DespesaForm(request.POST, instance=objeto)
 
         if form.is_valid():
-            form.save()
-            messages.success(request, 'Despesa atualizada com sucesso!')
-            return redirect('despesa_detail', pk=objeto.pk)
+            try:
+                form.save()
+            except ValidationError as error:
+                form.add_error(None, error)
+            else:
+                messages.success(request, 'Despesa atualizada com sucesso!')
+                return redirect('despesa_detail', pk=objeto.pk)
         else:
             messages.error(request, 'Não foi possível atualizar. Verifique os campos.')
     else:
@@ -81,7 +92,12 @@ def despesa_delete(request, pk):
     objeto = get_object_or_404(Despesa, pk=pk)
 
     if request.method == 'POST':
-        objeto.delete()
+        try:
+            with transaction.atomic():
+                objeto.delete()
+        except ProtectedError:
+            messages.error(request, 'Este registro possui vínculos ou histórico operacional e não pode ser excluído.')
+            return redirect('despesa_detail', pk=objeto.pk)
         messages.success(request, 'Despesa excluída com sucesso!')
         return redirect('despesa_list')
 

@@ -8,6 +8,7 @@
     <div><dt>Descrição</dt><dd>{{ objeto.descricao }}</dd></div>
     <div><dt>Peso</dt><dd>{{ objeto.peso|kg_to_tons }} t</dd></div>
     {% if user.is_superuser or user.usuario.tipo == 'ADMIN' %}<div><dt>Valor</dt><dd>{{ objeto.valor|br_currency }}</dd></div>{% endif %}
+    {% if user.is_superuser or user.usuario.tipo == 'ADMIN' %}<div><dt>Frete da carga</dt><dd>{% if objeto.frete is not None %}{{ objeto.frete|br_currency }}{% else %}Não informado (registro legado){% endif %}</dd></div>{% endif %}
     <div><dt>Observação</dt><dd>{{ objeto.observacao }}</dd></div>
 {% endblock %}
 {% block record_actions %}{% include 'partials/record_actions.html' with detail_url='carga_detail' update_url='carga_update' delete_url='carga_delete' list_url='carga_list' can_edit=perms.carga.change_carga can_delete=perms.carga.delete_carga %}{% endblock %}

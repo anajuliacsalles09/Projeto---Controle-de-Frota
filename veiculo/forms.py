@@ -2,6 +2,7 @@ from decimal import Decimal
 
 from django import forms
 from django.core.exceptions import ValidationError
+from django.db import transaction
 
 from controle_frota.forms import BrazilianDecimalField, BrazilianFloatField, BrazilianNumberInput
 from .models import HistoricoQuilometragem, ObservacaoVeiculo, Veiculo
@@ -58,8 +59,6 @@ class VeiculoForm(forms.ModelForm):
             if self.instance.pk else None
         )
         if self.instance.pk:
-            self.fields['quilometragem_inicial'].disabled = True
-            self.fields.pop('motivo_quilometragem_inicial', None)
             self.initial.setdefault(
                 'capacidade_carga_t',
                 Decimal(str(self.instance.capacidade_carga)) / Decimal('1000'),
@@ -68,8 +67,6 @@ class VeiculoForm(forms.ModelForm):
                 self.fields['funcionario'].initial = self.instance.funcionario
             except Usuario.DoesNotExist:
                 pass
-        else:
-            self.fields.pop('motivo_quilometragem_inicial', None)
 
     def clean(self):
         cleaned_data = super().clean()
@@ -79,7 +76,7 @@ class VeiculoForm(forms.ModelForm):
             self.instance.pk and capacidade_t is not None
             and capacidade_t * Decimal('1000') != Decimal(str(self.instance.capacidade_carga))
         ):
-            from carga.capacidade import validar_capacidade_veiculo
+            from carga.models import validar_capacidade_veiculo
             try:
                 validar_capacidade_veiculo(
                     self.instance,
@@ -114,6 +111,7 @@ class VeiculoForm(forms.ModelForm):
                 )
         return cleaned_data
 
+    @transaction.atomic
     def save(self, commit=True, responsavel=None):
         is_update = bool(self.instance.pk)
         old_mileage = self._original_initial_mileage
@@ -128,7 +126,12 @@ class VeiculoForm(forms.ModelForm):
         )
         if not commit:
             return veiculo
-        veiculo.save()
+        initial_changed = bool(
+            is_update and old_mileage != Decimal(str(veiculo.quilometragem_inicial))
+        )
+        if initial_changed and responsavel is None:
+            raise ValidationError('A alteração da quilometragem inicial requer um responsável.')
+        veiculo.save(_quilometragem_auditada=initial_changed)
         self.save_m2m()
 
         funcionario = self.cleaned_data['funcionario']

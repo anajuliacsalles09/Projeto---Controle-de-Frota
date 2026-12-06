@@ -9,7 +9,7 @@ from viagem.models import Viagem
 from abastecimento.models import Abastecimento
 from manutencao.models import Manutencao
 from usuario.models import Usuario
-from usuario.permissions import is_administrator
+from usuario.models import is_administrator
 from carga.models import Carga
 from despesa.models import Despesa
 
@@ -23,12 +23,14 @@ def dashboard(request):
         except Exception:
             veiculo = None
         viagens_proprias = Viagem.objects.filter(usuario_id=request.user.pk)
+        from viagem.views import preparar_acoes_viagens_funcionario
         return render(request, 'dashboard.html', {
             'employee_dashboard': True,
             'veiculo_proprio': veiculo,
-            'viagens_recentes': viagens_proprias.select_related('veiculo').order_by(
-                '-data_saida', '-pk'
-            )[:10],
+            'viagens_recentes': preparar_acoes_viagens_funcionario(
+                viagens_proprias.select_related('veiculo', 'rota_cache').order_by('-data_saida', '-pk')[:10],
+                getattr(request.user, 'usuario', None),
+            ),
         })
 
     indicadores = []

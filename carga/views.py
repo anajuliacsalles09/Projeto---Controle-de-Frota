@@ -1,3 +1,5 @@
+from django.db import transaction
+from django.db.models.deletion import ProtectedError
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, permission_required
@@ -7,7 +9,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 
 from .models import Carga
 from .forms import CargaForm
-from usuario.permissions import is_administrator
+from usuario.models import is_administrator
 
 
 def _cargas_visiveis(request):
@@ -58,6 +60,8 @@ def carga_create(request):
                 form.add_error('peso_t', error)
             else:
                 messages.success(request, 'Carga cadastrada com sucesso!')
+                if viagem is not None:
+                    return redirect('viagem_detail', pk=viagem.pk)
                 return redirect('carga_list')
         else:
             messages.error(request, 'Não foi possível cadastrar. Verifique os campos.')
@@ -65,7 +69,8 @@ def carga_create(request):
         form = CargaForm(viagem=viagem)
 
     return render(request, 'carga/carga_form.html', {
-        'form': form
+        'form': form,
+        'viagem': viagem,
     })
 
 
@@ -83,7 +88,7 @@ def carga_detail(request, pk):
 def carga_update(request, pk):
     if not is_administrator(request.user):
         raise PermissionDenied
-    objeto = get_object_or_404(Carga, pk=pk)
+    objeto = get_object_or_404(_cargas_visiveis(request), pk=pk)
 
     if request.method == 'POST':
         form = CargaForm(request.POST, instance=objeto)
@@ -112,10 +117,15 @@ def carga_update(request, pk):
 def carga_delete(request, pk):
     if not is_administrator(request.user):
         raise PermissionDenied
-    objeto = get_object_or_404(Carga, pk=pk)
+    objeto = get_object_or_404(_cargas_visiveis(request), pk=pk)
 
     if request.method == 'POST':
-        objeto.delete()
+        try:
+            with transaction.atomic():
+                objeto.delete()
+        except ProtectedError:
+            messages.error(request, 'Este registro possui vínculos ou histórico operacional e não pode ser excluído.')
+            return redirect('carga_detail', pk=objeto.pk)
         messages.success(request, 'Carga excluída com sucesso!')
         return redirect('carga_list')
 

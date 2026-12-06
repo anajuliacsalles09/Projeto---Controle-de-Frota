@@ -4,7 +4,7 @@
 {% block record_heading %}Excluir manutenção{% endblock %}
 {% block record_fields %}
     <div><dt>Veículo</dt><dd>{{ objeto.veiculo }}</dd></div>
-    <div><dt>Tipo</dt><dd>{{ objeto.tipo }}</dd></div>
+    <div><dt>Tipo</dt><dd>{% status_badge objeto.tipo 'tipo_manutencao' %}</dd></div>
     <div><dt>Descrição</dt><dd>{{ objeto.descricao }}</dd></div>
     <div><dt>Data</dt><dd>{{ objeto.data|date:"d/m/Y" }}</dd></div>
     <div><dt>Valor</dt><dd>{{ objeto.valor|br_currency }}</dd></div>

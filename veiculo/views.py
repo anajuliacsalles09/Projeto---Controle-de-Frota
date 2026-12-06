@@ -1,10 +1,11 @@
+from django.db.models.deletion import ProtectedError
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.views.decorators.http import require_POST
-from usuario.permissions import is_administrator
+from usuario.models import is_administrator
 
 from .models import HistoricoQuilometragem, ObservacaoVeiculo, Veiculo
 from .forms import CorrigirQuilometragemForm, VeiculoForm, ObservacaoVeiculoForm
@@ -83,9 +84,12 @@ def veiculo_corrigir_quilometragem(request, pk):
         objeto = get_object_or_404(Veiculo.objects.select_for_update(), pk=pk)
         form = CorrigirQuilometragemForm(request.POST)
         if form.is_valid():
+            from viagem.models import Viagem
             anterior = objeto.quilometragem_atual_estimada
             novo = form.cleaned_data['quilometragem_atual']
-            if novo == anterior:
+            if Viagem.objects.filter(veiculo=objeto, status=Viagem.EM_ANDAMENTO).exists():
+                form.add_error(None, 'Conclua ou cancele a viagem em andamento antes de corrigir a quilometragem deste veículo.')
+            elif novo == anterior:
                 form.add_error('quilometragem_atual', 'Informe um valor diferente da quilometragem atual estimada.')
             else:
                 HistoricoQuilometragem.objects.create(
@@ -173,7 +177,12 @@ def veiculo_delete(request, pk):
     objeto = get_object_or_404(Veiculo, pk=pk)
 
     if request.method == 'POST':
-        objeto.delete()
+        try:
+            with transaction.atomic():
+                objeto.delete()
+        except ProtectedError:
+            messages.error(request, 'Este registro possui vínculos ou histórico operacional e não pode ser excluído.')
+            return redirect('veiculo_detail', pk=objeto.pk)
         messages.success(request, 'Veículo excluído com sucesso!')
         return redirect('veiculo_list')
 

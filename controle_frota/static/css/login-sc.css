@@ -1,0 +1,412 @@
+/* ========================================
+   CONFIGURAÇÕES GERAIS
+======================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+}
+
+body {
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    background: #020406;
+    color: #ffffff;
+}
+
+/* ========================================
+   IMAGEM DE FUNDO
+======================================== */
+
+.login-layout {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    padding: 25px 5%;
+
+    background-image: url("/static/img/login-sc.png");
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-color: #020406;
+}
+
+/* ========================================
+   POSICIONAMENTO DO LOGIN
+======================================== */
+
+.login-side {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 36%;
+    max-width: 480px;
+    min-width: 0;
+}
+
+/* ========================================
+   CAIXA DO FORMULÁRIO
+======================================== */
+
+.login-card {
+    width: 100%;
+
+    padding: 45px 35px;
+
+    background: rgba(2, 6, 10, 0.88);
+
+    border: 1px solid #008cff;
+    border-radius: 15px;
+
+    box-shadow:
+        0 0 6px rgba(0, 140, 255, 0.85),
+        0 0 20px rgba(0, 140, 255, 0.30),
+        inset 0 0 15px rgba(0, 140, 255, 0.08);
+
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+}
+
+/* ========================================
+   TÍTULO CONTROLE DE FROTA
+======================================== */
+
+.login-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 15px;
+
+    margin-bottom: 25px;
+
+    color: #f5f5f5;
+
+    font-size: clamp(18px, 1.9vw, 28px);
+    font-weight: 400;
+}
+
+.login-brand > i {
+    font-size: 35px;
+
+    padding-right: 15px;
+
+    border-right: 1px solid #b8b8b8;
+}
+
+.login-brand strong {
+    color: #008cff;
+    font-weight: 500;
+}
+
+/* ========================================
+   TEXTO EXPLICATIVO
+======================================== */
+
+.login-intro {
+    margin: 0 0 28px;
+
+    color: #d6d6d6;
+
+    text-align: center;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+/* ========================================
+   CAMPOS DE USUÁRIO E SENHA
+======================================== */
+
+.login-field {
+    display: flex;
+    align-items: center;
+
+    width: 100%;
+    height: 54px;
+
+    margin-bottom: 16px;
+
+    background: #111820;
+
+    border: 1px solid #283440;
+    border-radius: 8px;
+
+    overflow: hidden;
+
+    transition: border-color 0.2s,
+                box-shadow 0.2s;
+}
+
+.login-field > i {
+    flex-shrink: 0;
+
+    padding: 0 16px;
+
+    color: #eeeeee;
+
+    font-size: 21px;
+}
+
+.login-field input {
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+
+    padding: 10px 5px;
+
+    background: transparent;
+
+    border: none;
+    outline: none;
+
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 16px;
+}
+
+.login-field input::placeholder {
+    color: #929ba5;
+}
+
+.login-field:focus-within {
+    border-color: #008cff;
+
+    box-shadow:
+        0 0 8px rgba(0, 140, 255, 0.30);
+}
+
+/* ========================================
+   PREENCHIMENTO AUTOMÁTICO
+======================================== */
+
+.login-field input:-webkit-autofill,
+.login-field input:-webkit-autofill:hover,
+.login-field input:-webkit-autofill:focus {
+
+    -webkit-text-fill-color: #ffffff;
+
+    -webkit-box-shadow:
+        0 0 0 1000px #111820 inset;
+
+    caret-color: #ffffff;
+}
+
+/* ========================================
+   MOSTRAR E OCULTAR SENHA
+======================================== */
+
+.toggle-password {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 45px;
+    height: 100%;
+
+    flex-shrink: 0;
+
+    border: none;
+    background: transparent;
+
+    color: #b5bec8;
+
+    font-size: 18px;
+
+    cursor: pointer;
+}
+
+.toggle-password:hover {
+    color: #ffffff;
+}
+
+/* ========================================
+   BOTÃO ENTRAR
+======================================== */
+
+.login-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+
+    width: 100%;
+    height: 55px;
+
+    margin-top: 23px;
+
+    border: 1px solid #008cff;
+    border-radius: 8px;
+
+    background: linear-gradient(
+        180deg,
+        #0095ff,
+        #0058cc
+    );
+
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 19px;
+    font-weight: 500;
+
+    cursor: pointer;
+
+    transition: background 0.2s,
+                box-shadow 0.2s;
+}
+
+.login-button i {
+    font-size: 21px;
+}
+
+.login-button:hover {
+    background: linear-gradient(
+        180deg,
+        #24aaff,
+        #006de6
+    );
+
+    box-shadow:
+        0 0 18px rgba(0, 140, 255, 0.40);
+}
+
+.login-button:focus-visible,
+.toggle-password:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+}
+
+/* ========================================
+   MENSAGENS DE ERRO
+======================================== */
+
+.login-error {
+    margin-bottom: 18px;
+    padding: 12px;
+
+    background: rgba(180, 30, 30, 0.18);
+
+    border: 1px solid #a94442;
+    border-radius: 6px;
+
+    color: #ffb5b5;
+
+    font-size: 13px;
+    text-align: center;
+}
+
+.login-message {
+    margin-bottom: 15px;
+    padding: 10px;
+
+    color: #ffffff;
+
+    font-size: 13px;
+}
+
+/* ========================================
+   RESPONSIVIDADE PARA NOTEBOOKS
+======================================== */
+
+@media (max-width: 1200px) {
+
+    .login-layout {
+        padding: 25px 4%;
+    }
+
+    .login-side {
+        width: 38%;
+    }
+
+    .login-card {
+        padding: 35px 25px;
+    }
+
+    .login-brand {
+        gap: 10px;
+    }
+
+    .login-brand > i {
+        font-size: 28px;
+        padding-right: 10px;
+    }
+
+}
+
+/* ========================================
+   TELAS COM POUCA ALTURA
+======================================== */
+
+@media (min-width: 769px) and (max-height: 650px) {
+
+    .login-card {
+        padding: 30px 25px;
+    }
+
+    .login-brand {
+        margin-bottom: 20px;
+    }
+
+    .login-intro {
+        margin-bottom: 22px;
+    }
+
+    .login-field {
+        height: 48px;
+    }
+
+    .login-button {
+        height: 50px;
+        margin-top: 18px;
+    }
+
+}
+
+/* ========================================
+   RESPONSIVIDADE PARA CELULARES
+======================================== */
+
+@media (max-width: 768px) {
+
+    .login-layout {
+        justify-content: center;
+        align-items: flex-end;
+
+        padding: 55vw 20px 30px;
+
+        background-size: 100% auto;
+        background-position: top center;
+    }
+
+    .login-side {
+        width: 100%;
+        max-width: 420px;
+    }
+
+    .login-card {
+        padding: 30px 25px;
+
+        background: rgba(2, 6, 10, 0.95);
+    }
+
+    .login-brand {
+        font-size: 22px;
+    }
+
+    .login-intro {
+        font-size: 14px;
+    }
+
+}

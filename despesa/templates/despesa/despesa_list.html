@@ -94,7 +94,7 @@
 
                             <tr>
                                 <td>{{ objeto.id }}</td>
-                                <td>{{ objeto.viagem }}</td>
+                                <td>{{ objeto.viagem|default:"Despesa geral da empresa" }}</td>
                                 <td>{{ objeto.tipo }}</td>
                                 <td>{{ objeto.descricao }}</td>
                                 <td>{{ objeto.valor|br_currency }}</td>

@@ -6,7 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>{% block title %}Controle de Frota{% endblock %}</title>
+    <title>SC Transportes | {% block title %}Controle de Frota{% endblock %}</title>
     <link rel="icon" type="image/png"
       href="{% static 'img/favicon.png' %}?v=2">
 
@@ -23,11 +23,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Personalização visual -->
-    <link rel="stylesheet" href="{% static 'css/modernizacao.css' %}?v=20261117-4">
+    <link rel="stylesheet" href="{% static 'css/modernizacao.css' %}?v=20261206-sidebar-text">
 
 
     {% block extra_css %}{% endblock %}
-    <link rel="stylesheet" href="{% static 'css/interface.css' %}?v=20261117-2">
+    <link rel="stylesheet" href="{% static 'css/interface.css' %}?v=20261206-sidebar-buttons">
 </head>
 
 <body class="{% if user.is_authenticated %}nav-md{% else %}login{% endif %}">
@@ -42,9 +42,9 @@
         <div class="left_col scroll-view">
 
             <div class="navbar nav_title">
-                <a href="{% url 'dashboard' %}" class="site_title">
-                    <i class="fa fa-truck"></i>
-                    <span>Controle de Frota</span>
+                <a href="{% url 'dashboard' %}" class="site_title" aria-label="SC Transportes — página inicial" title="SC Transportes · Controle de Frota">
+                    <i class="fa fa-truck" aria-hidden="true"></i>
+                    <span class="sidebar-brand-text"><strong>SC Transportes</strong><small>Controle de Frota</small></span>
                 </a>
             </div>
 
@@ -190,7 +190,7 @@
     <!-- RODAPÉ -->
     <footer>
         <div class="pull-right">
-            Controle de Frota | Sistema de Gerenciamento
+            SC Transportes · Controle de Frota
         </div>
         <div class="clearfix"></div>
     </footer>

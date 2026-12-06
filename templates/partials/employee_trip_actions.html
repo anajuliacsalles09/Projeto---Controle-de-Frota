@@ -1,0 +1,19 @@
+{% if perms.viagem.view_viagem and viagem.usuario_id == user.pk %}
+<div class="employee-trip-actions" aria-label="Ações da viagem #{{ viagem.pk }}">
+    {% if viagem.status == 'Pendente' %}
+        {% if viagem.bloqueio_inicio %}
+        <button type="button" class="btn btn-success" disabled aria-disabled="true" aria-describedby="trip-start-block-{{ viagem.pk }}">Iniciar viagem</button>
+        {% else %}
+        <a href="{% url 'viagem_detail' viagem.pk %}#trip-start" class="btn btn-success">Iniciar viagem</a>
+        {% endif %}
+        <a href="{% url 'viagem_detail' viagem.pk %}" class="btn btn-default">Ver detalhes</a>
+        {% if viagem.bloqueio_inicio %}<p id="trip-start-block-{{ viagem.pk }}" class="employee-trip-block" role="status">{{ viagem.bloqueio_inicio }}</p>{% endif %}
+    {% elif viagem.status == 'Em andamento' %}
+        <a href="{% url 'viagem_detail' viagem.pk %}" class="btn btn-primary">Acompanhar viagem</a>
+    {% elif viagem.status == 'Concluída' %}
+        <a href="{% url 'viagem_detail' viagem.pk %}" class="btn btn-primary">Visualizar viagem</a>
+    {% else %}
+        <a href="{% url 'viagem_detail' viagem.pk %}" class="btn btn-primary">Visualizar detalhes</a>
+    {% endif %}
+</div>
+{% endif %}

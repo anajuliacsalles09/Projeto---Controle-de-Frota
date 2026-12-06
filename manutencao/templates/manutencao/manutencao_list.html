@@ -89,11 +89,11 @@
                         {% for manutencao in objetos %}
                         <tr>
                             <td>{{ manutencao.veiculo }}</td>
-                            <td>{{ manutencao.tipo }}</td>
+                            <td>{% status_badge manutencao.tipo 'tipo_manutencao' %}</td>
                             <td>{{ manutencao.descricao }}</td>
                             <td>{{ manutencao.data|date:"d/m/Y" }}</td>
                             <td>{{ manutencao.valor|br_currency }}</td>
-                            <td>{{ manutencao.get_status_display }}</td>
+                            <td>{% status_badge manutencao.status 'manutencao' %}</td>
                             <td>{% include 'partials/record_actions.html' with objeto=manutencao compact=True show_view=True detail_url='manutencao_detail' update_url='manutencao_update' delete_url='manutencao_delete' list_url='manutencao_list' can_edit=perms.manutencao.change_manutencao can_delete=perms.manutencao.delete_manutencao %}</td>
                         </tr>
 

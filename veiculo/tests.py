@@ -13,6 +13,19 @@ from .models import HistoricoQuilometragem, Veiculo
 
 
 class VehicleMileageTests(TestCase):
+    def test_historical_correction_does_not_override_preserved_mileage_reference(self):
+        cutoff = timezone.now()
+        correction = HistoricoQuilometragem.objects.create(
+            veiculo=self.vehicle, tipo=HistoricoQuilometragem.CORRECAO,
+            valor_anterior=1000, valor_novo=1200, responsavel=self.admin,
+            motivo='Correção anterior à referência consolidada',
+        )
+        HistoricoQuilometragem.objects.filter(pk=correction.pk).update(criada_em=cutoff - timedelta(days=2))
+        self.vehicle.quilometragem_base_em = cutoff
+        self.vehicle.quilometragem_base_atual = Decimal('1500')
+        self.vehicle.save(update_fields=['quilometragem_base_em', 'quilometragem_base_atual'])
+        self.assertEqual(self.vehicle.quilometragem_atual_estimada, Decimal('1500'))
+
     def setUp(self):
         self.admin = User.objects.create_superuser(
             username='mileage-admin', password='Secure-pass-872!'
@@ -72,7 +85,10 @@ class VehicleMileageTests(TestCase):
         self.assertEqual(audit.responsavel, self.admin)
         self.assertTrue(audit.motivo)
 
-        before_correction.delete()
+        from django.db.models.deletion import ProtectedError
+        from django.db import transaction
+        with self.assertRaises(ProtectedError), transaction.atomic():
+            before_correction.delete()
         self.assertEqual(self.vehicle.quilometragem_atual_estimada, Decimal('1050.000'))
         self.add_completed_trip(Decimal('20.125'))
         self.assertEqual(self.vehicle.quilometragem_atual_estimada, Decimal('1070.125'))

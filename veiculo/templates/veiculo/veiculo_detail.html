@@ -11,9 +11,9 @@
     <div><dt>Cor</dt><dd>{{ objeto.cor|default:"Não informada" }}</dd></div>
     <div><dt>Ano</dt><dd>{{ objeto.ano }}</dd></div>
     <div><dt>Quilometragem inicial</dt><dd>{{ objeto.quilometragem_inicial|br_number }} km</dd></div>
-    <div><dt>Quilometragem acumulada no sistema</dt><dd>{{ objeto.quilometragem_rodada_sistema|br_number }} km</dd></div>
+    <div><dt>Quilometragem rodada no sistema</dt><dd>{{ objeto.quilometragem_rodada_sistema|br_number }} km</dd></div>
     <div><dt>Quilometragem atual estimada</dt><dd>{{ objeto.quilometragem_atual_estimada|br_number }} km</dd></div>
-    <div><dt>Situação operacional</dt><dd>{{ objeto.situacao_operacional }}</dd></div>
+    <div><dt>Situação operacional</dt><dd>{% status_badge objeto.situacao_operacional 'veiculo' %}</dd></div>
     <div><dt>Funcionário responsável</dt><dd>{{ objeto.funcionario.nome|default:"Não atribuído" }}</dd></div>
     <div><dt>Observações cadastrais</dt><dd>{{ objeto.observacoes|default:"Nenhuma"|linebreaksbr }}</dd></div>
     <div><dt>Capacidade de carga</dt><dd>{{ objeto.capacidade_carga|kg_to_tons }} t</dd></div>

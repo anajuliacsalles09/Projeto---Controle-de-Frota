@@ -1,22 +1,18 @@
-
+from django.db import transaction
+from django.db.models.deletion import ProtectedError
+from .models import is_administrator, Usuario
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib import messages
 from django.contrib.auth.views import LoginView
 from django.contrib.auth.models import User
 from django.db.models import F, Q
-from django.core.exceptions import PermissionDenied
 from django.http import Http404
 from django.urls import reverse
 from django.utils.http import urlencode, url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET
-
-from .models import Usuario
-from .permissions import is_administrator
-from .forms import (
-    UsuarioForm,
-    UsuarioUpdateForm
-)
+from .forms import UsuarioForm, UsuarioUpdateForm
 
 
 def _proximo_destino(request):
@@ -182,7 +178,12 @@ def usuario_delete(request, pk):
     objeto = get_object_or_404(Usuario, pk=pk)
 
     if request.method == 'POST':
-        objeto.delete()
+        try:
+            with transaction.atomic():
+                objeto.delete()
+        except ProtectedError:
+            messages.error(request, 'Este registro possui vínculos ou histórico operacional e não pode ser excluído.')
+            return redirect('usuario_detail', pk=objeto.pk)
 
         messages.success(
             request,
@@ -196,3 +197,27 @@ def usuario_delete(request, pk):
         'usuario/usuario_confirm_delete.html',
         {'objeto': objeto}
     )
+
+
+class EmployeeScopeMiddleware:
+    """Restringe funcionários às telas de veículo e viagens próprias."""
+
+    allowed_prefixes = ('/veiculos/', '/viagens/', '/abastecimentos/', '/cargas/')
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        user = getattr(request, 'user', None)
+        if user and user.is_authenticated and not is_administrator(user):
+            path = request.path_info
+            if path not in ('/', '/usuarios/logout/') and not path.startswith(self.allowed_prefixes):
+                raise PermissionDenied
+        return self.get_response(request)
+
+
+def account_permissions(request):
+    return {
+        'can_register_users': is_administrator(request.user)
+        and request.user.has_perm('usuario.add_usuario'),
+    }

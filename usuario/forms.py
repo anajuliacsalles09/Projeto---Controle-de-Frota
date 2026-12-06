@@ -3,7 +3,7 @@ from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.db.models import Q
 from .models import Usuario
-from .permissions import is_administrator
+from .models import is_administrator
 from veiculo.models import Veiculo
 
 

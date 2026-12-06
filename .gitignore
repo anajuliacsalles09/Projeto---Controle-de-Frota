@@ -13,6 +13,7 @@ htmlcov/
 .env.*
 !.env.example
 .django-secret-key
+.openrouteservice-api-key
 *.sqlite3
 *.sqlite3-journal
 *.sqlite3-wal

@@ -1,5 +1,13 @@
 {% extends 'crud/form.html' %}
 {% block title %}{% if objeto %}Editar carga{% else %}Cadastrar carga{% endif %} | Controle de Frota{% endblock %}
 {% block form_heading %}{% if objeto %}Editar carga{% else %}Cadastrar carga{% endif %}{% endblock %}
+{% block form_description %}{% if viagem %}Viagem #{{ viagem.pk|stringformat:"03d" }}: {{ viagem.origem }} → {{ viagem.destino }}. A carga será vinculada automaticamente a esta viagem.{% else %}Preencha os campos abaixo. Os campos com * são obrigatórios.{% endif %}{% endblock %}
 {% block form_panel_title %}Dados da carga{% endblock %}
-{% block form_actions %}{% include 'partials/form_actions.html' with cancel_url='carga_list' %}{% endblock %}
+{% block form_actions %}
+{% if viagem %}
+<button type="submit" class="btn btn-success"><i class="fa fa-check" aria-hidden="true"></i> Salvar carga e ver viagem</button>
+<a href="{% url 'viagem_detail' viagem.pk %}" class="btn btn-default">{% if viagem.carga_set.exists %}Voltar para a viagem{% else %}Continuar sem carga{% endif %}</a>
+{% else %}
+{% include 'partials/form_actions.html' with cancel_url='carga_list' %}
+{% endif %}
+{% endblock %}

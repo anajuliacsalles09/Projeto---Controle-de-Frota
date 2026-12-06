@@ -73,6 +73,7 @@
                             <th scope="col">Descrição</th>
                             <th scope="col">Peso (t)</th>
                             {% if administrador %}<th scope="col">Valor</th>{% endif %}
+                            {% if administrador %}<th scope="col">Frete</th>{% endif %}
                             <th scope="col">Ações</th>
                         </tr>
                     </thead>
@@ -84,12 +85,13 @@
                             <td>{{ objeto.descricao }}</td>
                             <td>{{ objeto.peso|kg_to_tons }} t</td>
                             {% if administrador %}<td>{{ objeto.valor|br_currency }}</td>{% endif %}
+                            {% if administrador %}<td>{% if objeto.frete is not None %}{{ objeto.frete|br_currency }}{% else %}Legado não rateado{% endif %}</td>{% endif %}
                             <td>{% include 'partials/record_actions.html' with compact=True show_view=True detail_url='carga_detail' update_url='carga_update' delete_url='carga_delete' list_url='carga_list' can_edit=perms.carga.change_carga can_delete=perms.carga.delete_carga %}</td>
                         </tr>
 
                         {% empty %}
                         <tr>
-                            <td colspan="{% if administrador %}5{% else %}4{% endif %}" class="text-center">
+                            <td colspan="{% if administrador %}7{% else %}5{% endif %}" class="text-center">
                                 Nenhuma carga cadastrada.
                             </td>
                         </tr>

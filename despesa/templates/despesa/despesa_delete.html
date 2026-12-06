@@ -3,7 +3,7 @@
 {% block title %}Excluir despesa | Controle de Frota{% endblock %}
 {% block record_heading %}Excluir despesa{% endblock %}
 {% block record_fields %}
-    <div><dt>Viagem</dt><dd>{{ objeto.viagem }}</dd></div>
+    <div><dt>Viagem</dt><dd>{{ objeto.viagem|default:"Despesa geral da empresa" }}</dd></div>
     <div><dt>Tipo</dt><dd>{{ objeto.tipo }}</dd></div>
     <div><dt>Descrição</dt><dd>{{ objeto.descricao }}</dd></div>
     <div><dt>Valor</dt><dd>{{ objeto.valor|br_currency }}</dd></div>

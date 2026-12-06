@@ -122,6 +122,69 @@ function success(distance, routeName) {
     };
 }
 
+function detailMapEnvironment({ missingLeaflet = false, invalidJson = false } = {}) {
+    const status = element();
+    status.hidden = true;
+    const route = {
+        tile_url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+        geometry: { type: 'LineString', coordinates: [[-42, -14], [-43, -19]] },
+        origin: { lat: -14, lon: -42, name: '<b>Origem</b>' },
+        destination: { lat: -19, lon: -43, name: 'Destino' }
+    };
+    const data = { textContent: invalidJson ? '{' : JSON.stringify(route) };
+    const events = {};
+    const markers = [];
+    let tileUrl;
+    let tileOptions;
+    let drawnGeometry;
+    const tileLayer = { on(event, callback) { events[event] = callback; }, addTo() {} };
+    const map = { fitBounds() {}, invalidateSize() {} };
+    const leaflet = {
+        map() { return map; },
+        tileLayer(url, options) { tileUrl = url; tileOptions = options; return tileLayer; },
+        geoJSON(geometry) {
+            drawnGeometry = geometry;
+            return { addTo() { return this; }, getBounds() { return { isValid() { return true; } }; } };
+        },
+        marker(position) {
+            return { addTo() { return this; }, bindPopup(popup) { markers.push({ position, popup }); } };
+        }
+    };
+    const document = {
+        getElementById(id) { return { 'trip-route-map': {}, 'trip-route-data': data, 'trip-route-map-status': status }[id]; },
+        createElement() { return { textContent: '' }; }
+    };
+    const window = { L: missingLeaflet ? undefined : leaflet, setTimeout(callback) { callback(); } };
+    const source = fs.readFileSync(path.join(__dirname, '..', 'static', 'js', 'viagem-mapa.js'), 'utf8');
+    vm.runInNewContext(source, { document, window, JSON });
+    return { status, events, markers, tileUrl, tileOptions, drawnGeometry };
+}
+
+test('trip details use the configured tile URL and preserve route and markers when tiles fail', () => {
+    const environment = detailMapEnvironment();
+    assert.equal(environment.tileUrl, 'https://tile.openstreetmap.org/{z}/{x}/{y}.png');
+    assert.ok(environment.tileOptions.attribution.includes('OpenStreetMap contributors'));
+    assert.ok(!environment.tileOptions.attribution.includes('openrouteservice'));
+    assert.equal(environment.drawnGeometry.type, 'LineString');
+    assert.equal(environment.markers.length, 2);
+    assert.equal(environment.markers[0].popup.textContent, 'Origem: <b>Origem</b>');
+    const tile = { style: {} };
+    environment.events.tileerror({ tile });
+    assert.equal(tile.style.visibility, 'hidden');
+    assert.equal(environment.status.hidden, false);
+    assert.ok(environment.status.textContent.includes('marcadores da rota continuam visíveis'));
+    assert.equal(environment.markers.length, 2);
+});
+
+test('trip details explain a missing map library or invalid cached JSON without throwing', () => {
+    for (const options of [{ missingLeaflet: true }, { invalidJson: true }]) {
+        const environment = detailMapEnvironment(options);
+        assert.equal(environment.status.hidden, false);
+        assert.ok(environment.status.textContent.includes('demais dados da viagem continuam disponíveis'));
+        assert.equal(environment.markers.length, 0);
+    }
+});
+
 test('automatic route preview ignores a delayed response for older city selections', async () => {
     const environment = mapEnvironment();
     environment.originInput.value = 'Guanambi – BA';

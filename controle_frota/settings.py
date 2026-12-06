@@ -25,6 +25,8 @@ if not SECRET_KEY:
     SECRET_KEY = secret_key_file.read_text(encoding='utf-8').strip()
 
 OPENROUTESERVICE_API_KEY = os.environ.get('OPENROUTESERVICE_API_KEY', '').strip()
+ROUTE_PROVIDER = os.environ.get('ROUTE_PROVIDER', 'valhalla').strip().lower()
+VALHALLA_URL = os.environ.get('VALHALLA_URL', 'https://valhalla1.openstreetmap.de').rstrip('/')
 OPENSTREETMAP_TILE_URL = os.environ.get(
     'OPENSTREETMAP_TILE_URL', 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
 )
@@ -65,7 +67,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'usuario.middleware.EmployeeScopeMiddleware',
+    'usuario.views.EmployeeScopeMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -87,7 +89,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
-                'usuario.context_processors.account_permissions',
+                'usuario.views.account_permissions',
             ],
         },
     },

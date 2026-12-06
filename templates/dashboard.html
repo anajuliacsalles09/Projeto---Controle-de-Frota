@@ -6,21 +6,53 @@
 {% block title %}Página principal | Controle de Frota{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=20261117-3">
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=20261206-page-headings">
 {% endblock %}
 
 {% block content %}
 {% if employee_dashboard %}
-<div class="fleet-dashboard">
+<div class="fleet-dashboard employee-dashboard">
     <div class="fleet-dashboard-heading"><div><h1>Minha página inicial</h1><p>Consulte seu veículo e suas viagens.</p></div></div>
     <section class="fleet-welcome"><span class="fleet-welcome-eyebrow">ÁREA DO FUNCIONÁRIO</span><h2>Olá, {{ user.usuario.nome|default:user.username }}!</h2><p>Estas informações são do seu cadastro.</p></section>
     <div class="fleet-dashboard-columns">
-        <section class="fleet-panel"><div class="fleet-panel-heading"><h2><i class="fa fa-truck" aria-hidden="true"></i> Meu veículo</h2></div>
-            {% if veiculo_proprio %}<dl><div><dt>Placa</dt><dd>{{ veiculo_proprio.placa }}</dd></div><div><dt>Modelo</dt><dd>{{ veiculo_proprio.modelo }}</dd></div><div><dt>Marca</dt><dd>{{ veiculo_proprio.marca }}</dd></div><div><dt>Cor</dt><dd>{{ veiculo_proprio.cor|default:"Não informada" }}</dd></div><div><dt>Ano</dt><dd>{{ veiculo_proprio.ano }}</dd></div><div><dt>Quilometragem</dt><dd>{{ veiculo_proprio.quilometragem }}</dd></div><div><dt>Situação operacional</dt><dd>{{ veiculo_proprio.situacao_operacional }}</dd></div></dl>{% else %}<p class="fleet-empty">Nenhum veículo foi associado ao seu cadastro.</p>{% endif %}
+        <section class="fleet-panel employee-trips-panel" aria-labelledby="employee-trips-title">
+            <div class="fleet-panel-heading"><h2 id="employee-trips-title"><i class="fa fa-road" aria-hidden="true"></i> Minhas viagens</h2></div>
+            <ul class="fleet-panel-list">{% for viagem in viagens_recentes %}
+                <li class="employee-trip-item">
+                    <div class="employee-trip-summary"><strong>{{ viagem.origem }} → {{ viagem.destino }}</strong><small>#{{ viagem.pk|stringformat:"03d" }} · {{ viagem.data_saida|date:"d/m/Y"|default:"Saída a definir" }}</small>{% status_badge viagem.status 'viagem' 'Situação da viagem' %}</div>
+                    {% include 'partials/employee_trip_actions.html' with viagem=viagem %}
+                </li>
+            {% empty %}<li class="fleet-empty">Nenhuma viagem atribuída.</li>{% endfor %}</ul>
         </section>
-        <section class="fleet-panel"><div class="fleet-panel-heading"><h2><i class="fa fa-road" aria-hidden="true"></i> Minhas viagens</h2></div>
-            <ul class="fleet-panel-list">{% for viagem in viagens_recentes %}<li><a href="{% url 'viagem_detail' viagem.pk %}"><span>{{ viagem.origem }} → {{ viagem.destino }}<small>{{ viagem.data_saida|date:"d/m/Y" }} · {{ viagem.status }}</small></span></a></li>{% empty %}<li class="fleet-empty">Nenhuma viagem atribuída.</li>{% endfor %}</ul>
+        {% with situacao=veiculo_proprio.situacao_operacional %}
+        <section class="fleet-panel employee-vehicle-panel" aria-labelledby="employee-vehicle-title">
+            <div class="fleet-panel-heading">
+                <h2 id="employee-vehicle-title"><i class="fa fa-truck" aria-hidden="true"></i> Meu veículo</h2>
+                {% if veiculo_proprio %}
+                {% status_badge situacao 'veiculo' 'Situação operacional' %}
+                {% endif %}
+            </div>
+            {% if veiculo_proprio %}
+            <div class="employee-vehicle-content">
+                {% if situacao == 'Em manutenção' %}<p class="employee-vehicle-unavailable" role="status">Veículo indisponível durante a manutenção. Não é possível iniciar viagens.</p>{% endif %}
+                <dl class="employee-vehicle-facts">
+                    <div><dt>Marca</dt><dd>{{ veiculo_proprio.marca }}</dd></div>
+                    <div><dt>Modelo</dt><dd>{{ veiculo_proprio.modelo }}</dd></div>
+                    <div{% if not veiculo_proprio.cor %} class="employee-vehicle-wide"{% endif %}><dt>Placa</dt><dd>{{ veiculo_proprio.placa }}</dd></div>
+                    {% if veiculo_proprio.cor %}<div><dt>Cor</dt><dd>{{ veiculo_proprio.cor }}</dd></div>{% endif %}
+                    <div><dt>Capacidade</dt><dd>{{ veiculo_proprio.capacidade_carga|kg_to_tons }} t</dd></div>
+                    <div><dt>Ano</dt><dd>{{ veiculo_proprio.ano }}</dd></div>
+                </dl>
+                <dl class="employee-vehicle-mileage">
+                    <div><dt>Quilometragem inicial</dt><dd>{{ veiculo_proprio.quilometragem_inicial|br_number }} km</dd></div>
+                    <div><dt>Quilometragem acumulada no sistema</dt><dd>{{ veiculo_proprio.quilometragem_rodada_sistema|br_number }} km</dd></div>
+                    <div class="employee-vehicle-current"><dt>Quilometragem atual estimada</dt><dd>{{ veiculo_proprio.quilometragem_atual_estimada|br_number }} km</dd></div>
+                </dl>
+                <p class="employee-vehicle-note">A quilometragem atual é estimada pelas rotas concluídas, sem medição do hodômetro em tempo real.</p>
+            </div>
+            {% else %}<p class="fleet-empty">Nenhum veículo foi associado ao seu cadastro.</p>{% endif %}
         </section>
+        {% endwith %}
     </div>
 </div>
 {% else %}
@@ -111,7 +143,7 @@
                                 <td>{{ viagem.veiculo.placa }}</td>
                                 <td class="text-nowrap">{{ viagem.data_saida|date:"d/m/Y" }}</td>
                                 <td>
-                                    <span class="fleet-status">{{ viagem.status }}</span>
+                                    {% status_badge viagem.status %}
                                 </td>
                             </tr>
                             {% empty %}
@@ -147,7 +179,7 @@
                             <span class="fleet-list-main">
                                 {{ despesa.tipo }}
                                 <small>
-                                    {{ despesa.viagem.origem }} — {{ despesa.viagem.destino }} ·
+                                    {% if despesa.viagem_id %}{{ despesa.viagem.origem }} — {{ despesa.viagem.destino }}{% else %}Despesa geral da empresa{% endif %} ·
                                     {{ despesa.data|date:"d/m/Y" }}
                                 </small>
                             </span>

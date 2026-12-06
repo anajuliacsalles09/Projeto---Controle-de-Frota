@@ -1,27 +1,7 @@
 
 /* Composição da página principal */
 .fleet-dashboard {
-    padding-top: 16px;
     padding-bottom: 35px;
-}
-
-.fleet-dashboard-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 30px;
-}
-
-.fleet-dashboard-heading h1 {
-    margin: 0 0 8px;
-    font-size: 27px;
-    color: var(--sidebar);
-}
-
-.fleet-dashboard-heading p {
-    margin: 0;
-    color: var(--muted);
 }
 
 .fleet-breadcrumb {
@@ -146,6 +126,30 @@
     min-width: 0;
 }
 
+/* A atividade principal aparece primeiro e recebe mais espaço no desktop. */
+.employee-dashboard .fleet-dashboard-columns {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+}
+
+.employee-dashboard .fleet-dashboard-columns > section {
+    min-width: 0;
+}
+
+.employee-dashboard .employee-trips-panel {
+    border-top: 3px solid var(--primary);
+}
+
+.employee-dashboard .employee-trips-panel .fleet-panel-heading h2 {
+    font-size: 18px;
+}
+
+@media (min-width: 992px) {
+    .employee-dashboard .fleet-dashboard-columns {
+        grid-template-columns: minmax(0, 1.65fr) minmax(260px, 1fr);
+    }
+}
+
 /* Painéis */
 .fleet-panel {
     margin-bottom: 28px;
@@ -181,6 +185,91 @@
     white-space: nowrap;
 }
 
+/* Informações do veículo associado ao funcionário. */
+.employee-vehicle-panel .fleet-panel-heading {
+    justify-content: center;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.employee-vehicle-unavailable {
+    margin: 0 0 16px;
+    padding: 10px 12px;
+    border: 1px solid #f4dfbc;
+    border-radius: 8px;
+    background: #fff4e5;
+    color: #8c5716;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.employee-vehicle-content {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 18px 20px;
+    text-align: center;
+}
+
+.employee-vehicle-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 14px;
+    margin: 0;
+}
+
+.employee-vehicle-facts > div,
+.employee-vehicle-mileage > div {
+    min-width: 0;
+}
+
+.employee-vehicle-wide {
+    grid-column: 1 / -1;
+}
+
+.employee-vehicle-content dt {
+    margin: 0 0 5px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+.employee-vehicle-content dd {
+    margin: 0;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.employee-vehicle-mileage {
+    display: grid;
+    gap: 12px;
+    margin: 18px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
+.employee-vehicle-mileage .employee-vehicle-current {
+    padding: 12px;
+    border-radius: 8px;
+    background: #e2f4fc;
+}
+
+.employee-vehicle-current dd {
+    color: var(--primary-dark);
+    font-size: 20px;
+}
+
+.employee-vehicle-note {
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
 /* Tabelas */
 .fleet-dashboard .table {
     margin-bottom: 0;
@@ -206,14 +295,6 @@
     display: block;
     font-weight: 600;
     color: #1769aa;
-}
-
-.fleet-status {
-    display: inline-block;
-    padding: 4px 9px;
-    border-radius: 5px;
-    background: #eaf2fa;
-    color: #345a7d;
 }
 
 /* Listas */
@@ -299,22 +380,12 @@
 
 @media (max-width: 767px) {
     .fleet-dashboard {
-        padding-top: 12px;
         padding-bottom: 25px;
     }
 
     .fleet-dashboard-columns {
         grid-template-columns: minmax(0, 1fr);
         gap: 0;
-    }
-
-    .fleet-dashboard-heading {
-        align-items: flex-start;
-        margin-bottom: 24px;
-    }
-
-    .fleet-dashboard-heading h1 {
-        font-size: 23px;
     }
 
     .fleet-breadcrumb {
