@@ -28,9 +28,9 @@
                         <div><dt>Destino</dt><dd>{{ objeto.destino }}</dd></div>
                         <div><dt>Data de saída</dt><dd>{{ objeto.data_saida|date:"d/m/Y"|default:"Pendente" }}</dd></div>
                         <div><dt>Data de chegada</dt><dd>{{ objeto.data_retorno|date:"d/m/Y"|default:"Pendente" }}</dd></div>
-                        <div><dt>Hodômetro na saída</dt><dd>{% if objeto.km_saida != None %}{{ objeto.km_saida|br_number:2 }} km{% else %}Não informado{% endif %}</dd></div>
-                        <div><dt>Hodômetro na chegada</dt><dd>{% if objeto.km_chegada != None %}{{ objeto.km_chegada|br_number:2 }} km{% else %}Não informado{% endif %}</dd></div>
-                        {% if objeto.km_saida != None and objeto.km_chegada != None or objeto.distancia %}<div><dt>Distância efetiva registrada</dt><dd>{{ objeto.distancia|br_number:2 }} km</dd></div>{% endif %}
+                        <div><dt>Quilometragem estimada na saída</dt><dd>{% if objeto.km_saida != None %}{{ objeto.km_saida|br_number:2 }} km{% else %}A definir ao iniciar{% endif %}</dd></div>
+                        <div><dt>Quilometragem estimada na chegada</dt><dd>{% if objeto.km_chegada != None %}{{ objeto.km_chegada|br_number:2 }} km{% else %}A definir pela distância da rota{% endif %}</dd></div>
+                        {% if objeto.distancia %}<div><dt>Distância estimada contabilizada</dt><dd>{{ objeto.distancia|br_number:2 }} km</dd></div>{% endif %}
                         <div><dt>Distância prevista</dt><dd>{% if objeto.distancia_prevista_km is not None %}{{ objeto.distancia_prevista_km|br_number:2 }} km{% else %}Ainda não calculada{% endif %}</dd></div>
                         {% if user.is_superuser or user.usuario.tipo == 'ADMIN' %}
                         <div><dt>Valor do frete</dt><dd>{{ objeto.valor_frete|br_currency }}</dd></div>
@@ -38,6 +38,7 @@
                         <div><dt>Resultado</dt><dd>{{ objeto.valor_resultado|br_currency }}</dd></div>
                         {% endif %}
                     </dl>
+                    <p class="text-muted">As quilometragens desta viagem são estimativas calculadas pela distância prevista da rota, não leituras reais de GPS ou do hodômetro.</p>
                     <div class="form-actions">
                         {% include 'partials/record_actions.html' with detail_url='viagem_detail' update_url='viagem_update' delete_url='viagem_delete' list_url='viagem_list' can_edit=perms.viagem.change_viagem can_delete=perms.viagem.delete_viagem %}
                     </div>
@@ -78,9 +79,25 @@
         </div>
     </div>
 
+    {% if form_ajuste_quilometragem or historico_quilometragem_viagem %}
+    <div class="row">
+        {% if form_ajuste_quilometragem %}<div class="col-md-6 col-sm-12"><section class="x_panel"><div class="x_title"><h2>Ajuste auditável da distância estimada</h2><div class="clearfix"></div></div><div class="x_content"><p>Use este formulário para corrigir a distância prevista de uma viagem concluída. O sistema registra o motivo, responsável e alterações nas leituras posteriores.</p><form method="post" action="{% url 'viagem_ajustar_quilometragem' objeto.pk %}">{% csrf_token %}{% include 'partials/form_fields.html' with form=form_ajuste_quilometragem %}<button class="btn btn-primary" type="submit">Registrar ajuste</button></form></div></section></div>{% endif %}
+        {% if historico_quilometragem_viagem %}<div class="col-md-6 col-sm-12"><section class="x_panel"><div class="x_title"><h2>Histórico de ajustes de quilometragem</h2><div class="clearfix"></div></div><div class="x_content"><ul class="list-unstyled">{% for ajuste in historico_quilometragem_viagem %}<li><strong>{{ ajuste.get_tipo_display }}</strong> — {{ ajuste.criada_em|date:"d/m/Y H:i" }} — {{ ajuste.responsavel.username|default:"Responsável removido" }}<br>Distância: {{ ajuste.distancia_anterior|br_number:2 }} km → {{ ajuste.distancia_nova|br_number:2 }} km<br>Saída: {{ ajuste.km_saida_anterior|br_number:2 }} km → {{ ajuste.km_saida_nova|br_number:2 }} km; chegada: {{ ajuste.km_chegada_anterior|br_number:2 }} km → {{ ajuste.km_chegada_nova|br_number:2 }} km<br>Motivo: {{ ajuste.motivo }}</li>{% endfor %}</ul></div></section></div>{% endif %}
+    </div>
+    {% endif %}
+
     <div class="row">
         <div class="col-md-6 col-sm-12"><section class="x_panel"><div class="x_title"><h2>Abastecimentos da viagem #{{ objeto.pk|stringformat:"03d" }}</h2><div class="clearfix"></div></div><div class="x_content"><ul class="list-unstyled">{% for abastecimento in abastecimentos %}<li>{{ abastecimento.data|date:"d/m/Y" }} — {{ abastecimento.nome_posto|default:"Posto não informado" }} — {{ abastecimento.litros|br_number }} L ({{ abastecimento.tipo_combustivel }})</li>{% empty %}<li>Nenhum abastecimento registrado.</li>{% endfor %}</ul></div></section></div>
-        {% if cargas %}<div class="col-md-6 col-sm-12"><section class="x_panel"><div class="x_title"><h2>Cargas</h2><div class="clearfix"></div></div><div class="x_content"><ul class="list-unstyled">{% for carga in cargas %}<li>{{ carga.descricao }} — {{ carga.peso|kg_to_tons }} t · {{ carga.valor|br_currency }}{% if carga.observacao %} — {{ carga.observacao }}{% endif %}</li>{% empty %}<li>Nenhuma carga vinculada.</li>{% endfor %}</ul></div></section></div>{% endif %}
+        <div class="col-md-6 col-sm-12"><section class="x_panel"><div class="x_title"><h2>Cargas</h2><div class="clearfix"></div></div><div class="x_content">
+            {% if user.is_superuser or user.usuario.tipo == 'ADMIN' %}<p><a class="btn btn-success" href="{% url 'carga_create' %}?viagem={{ objeto.pk }}">Adicionar carga a esta viagem</a></p>{% endif %}
+            <dl class="record-grid">
+                <div><dt>Capacidade do veículo</dt><dd>{{ capacidade.capacidade_kg|kg_to_tons }} t</dd></div>
+                <div><dt>Peso total das cargas</dt><dd>{{ capacidade.peso_total_kg|kg_to_tons }} t</dd></div>
+                <div><dt>Capacidade disponível</dt><dd>{{ capacidade.disponivel_kg|kg_to_tons }} t</dd></div>
+                <div><dt>Ocupação</dt><dd>{% if capacidade.ocupacao_percentual is not None %}{{ capacidade.ocupacao_percentual|br_number:2 }}%{% else %}Não se aplica{% endif %}</dd></div>
+            </dl>
+            <ul class="list-unstyled">{% for carga in cargas %}<li><a href="{% url 'carga_detail' carga.pk %}">{{ carga.descricao }}</a> — {{ carga.peso|kg_to_tons }} t{% if user.is_superuser or user.usuario.tipo == 'ADMIN' %} · {{ carga.valor|br_currency }}{% endif %}{% if carga.observacao %} — {{ carga.observacao }}{% endif %}</li>{% empty %}<li>Viagem sem carga vinculada.</li>{% endfor %}</ul>
+        </div></section></div>
     </div>
 </div>
 {% endblock %}

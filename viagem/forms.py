@@ -1,7 +1,7 @@
 from django import forms
 from django.db.models import Q
 from django.urls import reverse
-from controle_frota.forms import BrazilianFloatField, BrazilianNumberInput
+from controle_frota.forms import BrazilianDecimalField, BrazilianFloatField, BrazilianNumberInput
 from usuario.models import Usuario
 from .models import Viagem
 from .routing import InvalidCitySelection, resolve_city_selection, sign_saved_city_selection
@@ -133,6 +133,20 @@ class ViagemForm(forms.ModelForm):
             raise forms.ValidationError('Selecione a viagem de ida relacionada.')
         ida = cleaned.get('viagem_relacionada')
         funcionario = cleaned.get('usuario')
+        if (
+            self.instance.pk and funcionario and funcionario.veiculo_id
+            and funcionario.veiculo_id != self.instance.veiculo_id
+        ):
+            from django.core.exceptions import ValidationError
+            from carga.capacidade import validar_capacidade_viagem
+            from veiculo.models import Veiculo
+            try:
+                validar_capacidade_viagem(
+                    self.instance,
+                    Veiculo.objects.get(pk=funcionario.veiculo_id),
+                )
+            except ValidationError as error:
+                self.add_error('usuario', error)
         if ida and funcionario and ida.veiculo_id != funcionario.veiculo_id:
             self.add_error('viagem_relacionada', 'A viagem de ida precisa utilizar o veículo do funcionário selecionado.')
         if ida and Viagem.objects.filter(viagem_relacionada=ida).exclude(pk=self.instance.pk).exists():
@@ -192,13 +206,6 @@ class IniciarViagemForm(forms.Form):
         label='Data de saída',
         widget=forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
     )
-    km_saida = forms.DecimalField(
-        label='Quilometragem de saída (km)',
-        min_value=0,
-        max_digits=12,
-        decimal_places=2,
-        widget=forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
-    )
 
 
 class ConcluirViagemForm(forms.Form):
@@ -206,14 +213,6 @@ class ConcluirViagemForm(forms.Form):
         label='Data de chegada',
         widget=forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
     )
-    km_chegada = forms.DecimalField(
-        label='Quilometragem de chegada (km)',
-        min_value=0,
-        max_digits=12,
-        decimal_places=2,
-        widget=forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
-    )
-
     def __init__(self, *args, viagem=None, **kwargs):
         self.viagem = viagem
         super().__init__(*args, **kwargs)
@@ -221,13 +220,6 @@ class ConcluirViagemForm(forms.Form):
     def clean(self):
         cleaned = super().clean()
         if self.viagem:
-            chegada = cleaned.get('km_chegada')
-            saida = self.viagem.km_saida
-            if chegada is not None and saida is not None and chegada < saida:
-                self.add_error(
-                    'km_chegada',
-                    'A quilometragem de chegada deve ser maior ou igual à de saída.',
-                )
             data_chegada = cleaned.get('data_retorno')
             if data_chegada and self.viagem.data_saida and data_chegada < self.viagem.data_saida:
                 self.add_error(
@@ -235,3 +227,21 @@ class ConcluirViagemForm(forms.Form):
                     'A data de chegada deve ser igual ou posterior à saída.',
                 )
         return cleaned
+
+
+class AjustarDistanciaViagemForm(forms.Form):
+    distancia_km = BrazilianDecimalField(
+        label='Distância estimada da rota (km)',
+        min_value=0.01,
+        max_digits=12,
+        decimal_places=2,
+        widget=BrazilianNumberInput(
+            attrs={'class': 'form-control', 'step': '0.01', 'min': '0.01'},
+            decimal_places=2,
+        ),
+    )
+    motivo = forms.CharField(
+        label='Motivo do ajuste',
+        min_length=5,
+        widget=forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+    )

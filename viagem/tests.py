@@ -18,86 +18,46 @@ class TripOdometerTests(TestCase):
         self.driver.veiculo = self.vehicle
         self.driver.save(update_fields=['veiculo'])
 
-    def test_saves_difference_ignoring_submitted_distance(self):
+    def test_start_and_finish_forms_do_not_require_manual_odometer_values(self):
         trip = Viagem.objects.create(
             usuario=self.driver, veiculo=self.vehicle, origem='Salvador',
             destino='Feira de Santana', valor_frete=1000,
         )
         start = IniciarViagemForm(data={
-            'data_saida': '2026-11-17', 'km_saida': '1000.10',
+            'data_saida': '2026-11-17',
         })
         self.assertTrue(start.is_valid(), start.errors)
-        trip.data_saida = start.cleaned_data['data_saida']
-        trip.km_saida = start.cleaned_data['km_saida']
-        trip.status = Viagem.EM_ANDAMENTO
-        trip.save()
+        self.assertNotIn('km_saida', start.fields)
 
         finish = ConcluirViagemForm(
-            data={'data_retorno': '2026-11-18', 'km_chegada': '1231.25'},
+            data={'data_retorno': '2026-11-18'},
             viagem=trip,
         )
         self.assertTrue(finish.is_valid(), finish.errors)
-        trip.data_retorno = finish.cleaned_data['data_retorno']
-        trip.km_chegada = finish.cleaned_data['km_chegada']
-        trip.status = Viagem.CONCLUIDA
-        trip.save()
-        trip.refresh_from_db()
-        self.assertEqual(trip.distancia, 231.15)
-        self.assertEqual(float(trip.km_saida), 1000.10)
-        self.assertEqual(float(trip.km_chegada), 1231.25)
+        self.assertNotIn('km_chegada', finish.fields)
 
-    def test_rejects_arrival_before_departure(self):
+    def test_finish_still_rejects_a_date_before_departure(self):
         trip = Viagem.objects.create(
             usuario=self.driver, veiculo=self.vehicle, origem='A', destino='B',
             data_saida=date(2026, 11, 17), km_saida=1000, valor_frete=1,
             status=Viagem.EM_ANDAMENTO,
         )
         by_date = ConcluirViagemForm(
-            data={'data_retorno': '2026-11-16', 'km_chegada': '1001'},
+            data={'data_retorno': '2026-11-16'},
             viagem=trip,
         )
         self.assertFalse(by_date.is_valid())
         self.assertIn('data_retorno', by_date.errors)
 
-        by_odometer = ConcluirViagemForm(
-            data={'data_retorno': '2026-11-18', 'km_chegada': '999'},
-            viagem=trip,
-        )
-        self.assertFalse(by_odometer.is_valid())
-        self.assertIn('km_chegada', by_odometer.errors)
-
-    def test_rejects_negative_odometer(self):
-        form = IniciarViagemForm(data={
-            'data_saida': '2026-11-17', 'km_saida': '-1',
-        })
-        self.assertFalse(form.is_valid())
-        self.assertIn('km_saida', form.errors)
-
-    def test_start_and_finish_require_their_operational_readings(self):
-        self.assertFalse(IniciarViagemForm(data={'data_saida': '2026-11-17'}).is_valid())
+    def test_legacy_distance_is_not_overwritten_from_odometer_fields(self):
         trip = Viagem.objects.create(
             usuario=self.driver, veiculo=self.vehicle, origem='A', destino='B',
-            data_saida=date(2026, 11, 17), km_saida=1000, valor_frete=1,
-            status=Viagem.EM_ANDAMENTO,
-        )
-        finish = ConcluirViagemForm(
-            data={'data_retorno': '2026-11-18'}, viagem=trip,
-        )
-        self.assertFalse(finish.is_valid())
-        self.assertIn('km_chegada', finish.errors)
-
-    def test_legacy_distance_is_preserved_and_can_be_recalculated(self):
-        trip = Viagem.objects.create(
-            usuario=self.driver, veiculo=self.vehicle, origem='Salvador',
-            destino='Feira de Santana', data_saida=date(2026, 11, 17),
-            data_retorno=date(2026, 11, 18), distancia=230, valor_frete=1000,
-            valor_resultado=500, status=Viagem.CONCLUIDA,
+            data_saida=date(2026, 11, 17), km_saida=1000, km_chegada=1240,
+            distancia=230, valor_frete=1, status=Viagem.CONCLUIDA,
         )
         self.assertEqual(trip.distancia, 230)
-        trip.km_saida = 1000
-        trip.km_chegada = 1240
         trip.save()
-        self.assertEqual(trip.distancia, 240)
+        self.assertEqual(trip.distancia, 230)
 
 
 class TripFinancialTests(TestCase):

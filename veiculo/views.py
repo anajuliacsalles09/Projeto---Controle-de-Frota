@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib import messages
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.views.decorators.http import require_POST
 from usuario.permissions import is_administrator
@@ -141,10 +141,14 @@ def veiculo_update(request, pk):
         form = VeiculoForm(request.POST, instance=objeto)
 
         if form.is_valid():
-            with transaction.atomic():
-                form.save(responsavel=request.user)
-            messages.success(request, 'Veículo atualizado com sucesso!')
-            return redirect('veiculo_detail', pk=objeto.pk)
+            try:
+                with transaction.atomic():
+                    form.save(responsavel=request.user)
+            except ValidationError as error:
+                form.add_error('capacidade_carga_t', error)
+            else:
+                messages.success(request, 'Veículo atualizado com sucesso!')
+                return redirect('veiculo_detail', pk=objeto.pk)
         else:
             messages.error(request, 'Não foi possível atualizar. Verifique os campos.')
 

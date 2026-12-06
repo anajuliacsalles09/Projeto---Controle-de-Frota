@@ -1,5 +1,6 @@
 
-from django.db import models
+from django.conf import settings
+from django.db import models, transaction
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 
@@ -83,17 +84,37 @@ class Viagem(models.Model):
         if self.km_saida is not None and self.km_chegada is not None:
             if self.km_chegada < self.km_saida:
                 raise ValidationError({'km_chegada': 'A quilometragem de chegada deve ser maior ou igual à de saída.'})
-            self.distancia = float(self.km_chegada - self.km_saida)
 
-    def save(self, *args, **kwargs):
-        self.valor_resultado = self.calcular_resultado()
-        if kwargs.get('update_fields') is not None:
-            kwargs['update_fields'] = set(kwargs['update_fields']) | {'valor_resultado'}
-        if self.km_saida is not None and self.km_chegada is not None:
-            self.distancia = float(self.km_chegada - self.km_saida)
+    def save(self, *args, _quilometragem_auditada=False, **kwargs):
+        update_fields = kwargs.get('update_fields')
+        veiculo_pode_mudar = update_fields is None or bool({'veiculo', 'veiculo_id'} & set(update_fields))
+        with transaction.atomic():
+            anterior = None
+            if self.pk:
+                anterior = Viagem.objects.select_for_update().filter(pk=self.pk).values(
+                    'status', 'veiculo_id', 'distancia', 'km_saida', 'km_chegada', 'concluida_em',
+                ).first()
+            if anterior and anterior['status'] == self.CONCLUIDA and not _quilometragem_auditada:
+                alterou_quilometragem = (
+                    anterior['distancia'] != self.distancia
+                    or anterior['km_saida'] != self.km_saida
+                    or anterior['km_chegada'] != self.km_chegada
+                    or anterior['veiculo_id'] != self.veiculo_id
+                    or anterior['status'] != self.status
+                    or anterior['concluida_em'] != self.concluida_em
+                )
+                if alterou_quilometragem:
+                    raise ValidationError('A quilometragem de uma viagem concluÃ­da sÃ³ pode ser alterada pelo ajuste administrativo com justificativa.')
+            if anterior and veiculo_pode_mudar and anterior['veiculo_id'] != self.veiculo_id:
+                if anterior['veiculo_id'] is not None:
+                    from carga.capacidade import validar_capacidade_viagem
+                    from veiculo.models import Veiculo
+                    veiculo = Veiculo.objects.get(pk=self.veiculo_id)
+                    validar_capacidade_viagem(self, veiculo)
+            self.valor_resultado = self.calcular_resultado()
             if kwargs.get('update_fields') is not None:
-                kwargs['update_fields'] = set(kwargs['update_fields']) | {'distancia'}
-        super().save(*args, **kwargs)
+                kwargs['update_fields'] = set(kwargs['update_fields']) | {'valor_resultado'}
+            super().save(*args, **kwargs)
 
     def __str__(self):
         return f'{self.origem} - {self.destino}'
@@ -101,6 +122,47 @@ class Viagem(models.Model):
     @property
     def distancia_prevista_km(self):
         return self.rota_cache.distancia_km if self.rota_cache_id else None
+
+    @property
+    def rota_valida(self):
+        if not self.rota_cache_id:
+            return False
+        rota = self.rota_cache
+        geometria = rota.geometria or {}
+        coordenadas = geometria.get('coordinates') if geometria.get('type') == 'LineString' else None
+        return (
+            rota.distancia_km is not None and rota.distancia_km > 0
+            and isinstance(coordenadas, list) and len(coordenadas) >= 2
+        )
+
+
+class HistoricoQuilometragemViagem(models.Model):
+    AJUSTE = 'AJUSTE'
+    REPROCESSAMENTO = 'REPROCESSAMENTO'
+    TIPOS = [
+        (AJUSTE, 'Ajuste administrativo da distância'),
+        (REPROCESSAMENTO, 'Reprocessamento da sequência'),
+    ]
+
+    viagem = models.ForeignKey(
+        Viagem, on_delete=models.CASCADE, related_name='historico_quilometragem',
+    )
+    tipo = models.CharField(max_length=20, choices=TIPOS)
+    distancia_anterior = models.FloatField()
+    distancia_nova = models.FloatField()
+    km_saida_anterior = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    km_saida_nova = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    km_chegada_anterior = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    km_chegada_nova = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    motivo = models.TextField()
+    responsavel = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='ajustes_quilometragem_viagem',
+    )
+    criada_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-criada_em', '-pk']
 
 
 class RotaCache(models.Model):

@@ -106,10 +106,14 @@ class FleetWorkflowTests(TestCase):
         response = self.client.get(reverse('abastecimento_create'))
         self.assertEqual(response.status_code, 302)
         self.assertEqual(self.client.post(reverse('viagem_iniciar', args=[trip.pk]), {
-            'data_saida': '2026-12-01', 'km_saida': '1000',
+            'data_saida': '2026-12-01',
         }).status_code, 302)
         trip.refresh_from_db()
         self.assertEqual(trip.status, Viagem.EM_ANDAMENTO)
+        self.assertEqual(float(trip.km_saida), 1000)
+        self.assertEqual(trip.distancia, 793.14)
+        self.vehicle.refresh_from_db()
+        self.assertEqual(self.vehicle.quilometragem_atual_estimada, Decimal('1000'))
 
         for station in ('Posto Norte', 'Posto Sul'):
             response = self.client.post(reverse('abastecimento_create'), {
@@ -122,15 +126,35 @@ class FleetWorkflowTests(TestCase):
         self.assertSetEqual(set(records.values_list('nome_posto', flat=True)), {'Posto Norte', 'Posto Sul'})
 
         self.assertEqual(self.client.post(reverse('viagem_concluir', args=[trip.pk]), {
-            'data_retorno': '2026-12-02', 'km_chegada': '1250',
+            'data_retorno': '2026-12-02',
         }).status_code, 302)
         trip.refresh_from_db()
         self.assertEqual(trip.status, Viagem.CONCLUIDA)
         self.assertIsNotNone(trip.concluida_em)
-        self.assertEqual(trip.distancia, 250)
+        self.assertEqual(trip.distancia, 793.14)
+        self.assertEqual(float(trip.km_chegada), 1793.14)
         self.vehicle.refresh_from_db()
-        self.assertEqual(self.vehicle.quilometragem_rodada_sistema, Decimal('250'))
-        self.assertEqual(self.vehicle.quilometragem_atual_estimada, Decimal('1250'))
+        self.assertEqual(self.vehicle.quilometragem_rodada_sistema, Decimal('793.14'))
+        self.assertEqual(self.vehicle.quilometragem_atual_estimada, Decimal('1793.14'))
+        self.assertEqual(self.client.post(reverse('viagem_concluir', args=[trip.pk]), {
+            'data_retorno': '2026-12-02',
+        }).status_code, 302)
+        self.vehicle.refresh_from_db()
+        self.assertEqual(self.vehicle.quilometragem_rodada_sistema, Decimal('793.14'))
+        self.assertEqual(self.vehicle.quilometragem_atual_estimada, Decimal('1793.14'))
+
+    def test_trip_without_valid_route_cannot_start_or_advance_mileage(self):
+        trip = self.make_trip()
+        self.client.force_login(self.driver)
+        response = self.client.post(reverse('viagem_iniciar', args=[trip.pk]), {
+            'data_saida': '2026-12-01',
+        })
+        self.assertEqual(response.status_code, 302)
+        trip.refresh_from_db()
+        self.vehicle.refresh_from_db()
+        self.assertEqual(trip.status, Viagem.PENDENTE)
+        self.assertIsNone(trip.km_saida)
+        self.assertEqual(self.vehicle.quilometragem_atual_estimada, Decimal('1000'))
 
     def test_employee_cannot_bind_fueling_to_foreign_trip_or_vehicle(self):
         active = self.make_trip(status=Viagem.EM_ANDAMENTO, data_saida=date(2026, 12, 1), km_saida=1000)

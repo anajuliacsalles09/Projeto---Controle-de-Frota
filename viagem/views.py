@@ -3,17 +3,21 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib import messages
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError, transaction
 from usuario.permissions import is_administrator
 from django.db.models import Sum
 from django.conf import settings
 from django.http import JsonResponse
 from django.utils import timezone
+from decimal import Decimal, ROUND_HALF_UP
 import json
 
 from .models import Viagem
-from .forms import ViagemForm, IniciarViagemForm, ConcluirViagemForm, RecalcularRotaForm
+from .forms import (
+    ViagemForm, IniciarViagemForm, ConcluirViagemForm, RecalcularRotaForm,
+    AjustarDistanciaViagemForm,
+)
 from .routing import (
     calculate_route, city_suggestions, city_match_is_exact,
     sign_city_selection, sign_saved_city_selection, resolve_city_selection,
@@ -175,7 +179,15 @@ def viagem_create(request):
                     'route_preview_url': reverse('viagem_route_preview'),
                     'tile_url': settings.OPENSTREETMAP_TILE_URL,
                 })
-            objeto.save()
+            try:
+                objeto.save()
+            except ValidationError as error:
+                form.add_error('usuario', error)
+                return render(request, 'viagem/viagem_form.html', {
+                    'form': form,
+                    'route_preview_url': reverse('viagem_route_preview'),
+                    'tile_url': settings.OPENSTREETMAP_TILE_URL,
+                })
             messages.success(request, 'Viagem cadastrada com sucesso!')
             return redirect('viagem_list')
         else:
@@ -220,6 +232,10 @@ def viagem_detail(request, pk):
             contexto['form_iniciar'] = IniciarViagemForm()
         elif objeto.status == Viagem.EM_ANDAMENTO:
             contexto['form_concluir'] = ConcluirViagemForm(viagem=objeto)
+    elif objeto.status == Viagem.CONCLUIDA:
+        contexto['form_ajuste_quilometragem'] = AjustarDistanciaViagemForm(initial={
+            'distancia_km': objeto.distancia,
+        })
     return render(request, 'viagem/viagem_detail.html', contexto)
 
 
@@ -229,9 +245,12 @@ def _contexto_detalhe_viagem(objeto, administrador, form_rota=None):
     contexto = {'objeto': objeto}
     from carga.models import Carga
     contexto['abastecimentos'] = objeto.abastecimentos.select_related('veiculo').order_by('data', 'pk')
+    contexto['cargas'] = Carga.objects.filter(viagem=objeto).order_by('pk')
+    from carga.capacidade import resumo_capacidade_viagem
+    contexto['capacidade'] = resumo_capacidade_viagem(objeto)
     if administrador:
-        contexto['cargas'] = Carga.objects.filter(viagem=objeto)
         contexto['form_rota'] = form_rota or RecalcularRotaForm(viagem=objeto)
+        contexto['historico_quilometragem_viagem'] = objeto.historico_quilometragem.select_related('responsavel')
     contexto['rota_mapa'] = None
     if objeto.rota_cache_id:
         rota = objeto.rota_cache
@@ -273,7 +292,16 @@ def viagem_update(request, pk):
                     'route_preview_url': reverse('viagem_route_preview'),
                     'tile_url': settings.OPENSTREETMAP_TILE_URL,
                 })
-            objeto.save()
+            try:
+                objeto.save()
+            except ValidationError as error:
+                form.add_error('usuario', error)
+                return render(request, 'viagem/viagem_form.html', {
+                    'form': form,
+                    'objeto': objeto,
+                    'route_preview_url': reverse('viagem_route_preview'),
+                    'tile_url': settings.OPENSTREETMAP_TILE_URL,
+                })
             messages.success(request, 'Viagem atualizada com sucesso!')
             return redirect('viagem_detail', pk=objeto.pk)
         else:
@@ -342,28 +370,50 @@ def viagem_iniciar(request, pk):
     if is_administrator(request.user) or perfil is None:
         raise PermissionDenied
     viagem = get_object_or_404(Viagem, pk=pk, usuario=perfil)
-    if viagem.status != Viagem.PENDENTE or viagem.veiculo_id != perfil.veiculo_id:
+    if viagem.veiculo_id != perfil.veiculo_id or request.method != 'POST':
         raise PermissionDenied
-    if request.method != 'POST':
-        raise PermissionDenied
+
     form = IniciarViagemForm(request.POST)
-    if form.is_valid():
-        from manutencao.models import Manutencao
-        if Manutencao.objects.filter(veiculo=viagem.veiculo, status=Manutencao.ATIVA).exists():
-            messages.error(request, 'Não é possível iniciar a viagem enquanto o veículo estiver em manutenção.')
-            return redirect('viagem_detail', pk=viagem.pk)
-        try:
-            with transaction.atomic():
-                viagem = Viagem.objects.select_for_update().get(pk=viagem.pk)
-                if viagem.status != Viagem.PENDENTE or viagem.veiculo_id != perfil.veiculo_id:
-                    raise PermissionDenied
-                viagem.data_saida = form.cleaned_data['data_saida']
-                viagem.km_saida = form.cleaned_data['km_saida']
-                viagem.status = Viagem.EM_ANDAMENTO
-                viagem.save()
-            messages.success(request, 'Viagem iniciada.')
-        except IntegrityError:
-            messages.error(request, 'Você ou o veículo já possui uma viagem em andamento.')
+    if not form.is_valid():
+        messages.error(request, 'Informe uma data de sa?da v?lida.')
+        return redirect('viagem_detail', pk=viagem.pk)
+
+    from manutencao.models import Manutencao
+    from veiculo.models import Veiculo
+    try:
+        with transaction.atomic():
+            veiculo = Veiculo.objects.select_for_update().get(pk=viagem.veiculo_id)
+            viagem = Viagem.objects.select_for_update().get(pk=viagem.pk)
+            if viagem.status == Viagem.EM_ANDAMENTO:
+                messages.info(request, 'Esta viagem j? foi iniciada.')
+                return redirect('viagem_detail', pk=viagem.pk)
+            if viagem.status != Viagem.PENDENTE or viagem.veiculo_id != perfil.veiculo_id:
+                raise PermissionDenied
+            if Manutencao.objects.filter(veiculo=veiculo, status=Manutencao.ATIVA).exists():
+                messages.error(request, 'N?o ? poss?vel iniciar: o ve?culo est? em manuten??o.')
+                return redirect('viagem_detail', pk=viagem.pk)
+            if not viagem.rota_valida:
+                messages.error(request, 'N?o ? poss?vel iniciar: a viagem precisa de uma rota rodovi?ria v?lida.')
+                return redirect('viagem_detail', pk=viagem.pk)
+
+            distancia = Decimal(str(viagem.distancia_prevista_km)).quantize(
+                Decimal('0.01'), rounding=ROUND_HALF_UP,
+            )
+            if distancia <= 0:
+                messages.error(request, 'A rota n?o possui uma dist?ncia v?lida para iniciar a viagem.')
+                return redirect('viagem_detail', pk=viagem.pk)
+            saida = Decimal(str(veiculo.quilometragem_atual_estimada)).quantize(
+                Decimal('0.01'), rounding=ROUND_HALF_UP,
+            )
+            viagem.data_saida = form.cleaned_data['data_saida']
+            viagem.km_saida = saida
+            viagem.distancia = float(distancia)
+            viagem.km_chegada = saida + distancia
+            viagem.status = Viagem.EM_ANDAMENTO
+            viagem.save()
+        messages.success(request, 'Viagem iniciada. A quilometragem de sa?da foi estimada pelo sistema.')
+    except IntegrityError:
+        messages.error(request, 'Voc? ou o ve?culo j? possui uma viagem em andamento.')
     return redirect('viagem_detail', pk=viagem.pk)
 
 
@@ -373,23 +423,66 @@ def viagem_concluir(request, pk):
     if is_administrator(request.user) or perfil is None:
         raise PermissionDenied
     viagem = get_object_or_404(Viagem, pk=pk, usuario=perfil)
-    if viagem.status != Viagem.EM_ANDAMENTO or request.method != 'POST':
+    if request.method != 'POST':
         raise PermissionDenied
     form = ConcluirViagemForm(request.POST, viagem=viagem)
+    if not form.is_valid():
+        contexto = _contexto_detalhe_viagem(viagem, False)
+        contexto['form_concluir'] = form
+        return render(request, 'viagem/viagem_detail.html', contexto)
+
+    from veiculo.models import Veiculo
+    with transaction.atomic():
+        Veiculo.objects.select_for_update().get(pk=viagem.veiculo_id)
+        viagem = Viagem.objects.select_for_update().get(pk=viagem.pk)
+        if viagem.status == Viagem.CONCLUIDA:
+            messages.info(request, 'Esta viagem j? foi conclu?da; a quilometragem n?o foi contabilizada novamente.')
+            return redirect('viagem_detail', pk=viagem.pk)
+        if viagem.status != Viagem.EM_ANDAMENTO:
+            raise PermissionDenied
+        if viagem.km_saida is None or viagem.distancia <= 0:
+            messages.error(request, 'N?o ? poss?vel concluir sem uma dist?ncia v?lida registrada ao iniciar a viagem.')
+            return redirect('viagem_detail', pk=viagem.pk)
+
+        viagem.data_retorno = form.cleaned_data['data_retorno']
+        viagem.km_chegada = (
+            Decimal(str(viagem.km_saida)) + Decimal(str(viagem.distancia))
+        ).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+        viagem.status = Viagem.CONCLUIDA
+        viagem.concluida_em = timezone.now()
+        viagem.save(update_fields=[
+            'data_retorno', 'km_chegada', 'status', 'concluida_em',
+        ])
+    messages.success(request, 'Viagem conclu?da. A quilometragem estimada foi atualizada pela dist?ncia da rota.')
+    return redirect('viagem_detail', pk=viagem.pk)
+
+
+@login_required
+def viagem_ajustar_quilometragem(request, pk):
+    if not is_administrator(request.user) or request.method != 'POST':
+        raise PermissionDenied
+    viagem = get_object_or_404(Viagem, pk=pk, status=Viagem.CONCLUIDA)
+    form = AjustarDistanciaViagemForm(request.POST)
     if form.is_valid():
-        with transaction.atomic():
-            viagem = Viagem.objects.select_for_update().get(pk=viagem.pk)
-            if viagem.status != Viagem.EM_ANDAMENTO:
-                raise PermissionDenied
-            viagem.data_retorno = form.cleaned_data['data_retorno']
-            viagem.km_chegada = form.cleaned_data['km_chegada']
-            viagem.status = Viagem.CONCLUIDA
-            viagem.concluida_em = timezone.now()
-            viagem.save(update_fields=[
-                'data_retorno', 'km_chegada', 'status', 'concluida_em', 'distancia',
-            ])
-        messages.success(request, 'Viagem concluída.')
-        return redirect('viagem_detail', pk=viagem.pk)
-    contexto = _contexto_detalhe_viagem(viagem, False)
-    contexto['form_concluir'] = form
+        from veiculo.models import Veiculo
+        from veiculo.quilometragem import reprocessar_leituras_apos_ajuste
+        try:
+            with transaction.atomic():
+                veiculo = Veiculo.objects.select_for_update().get(pk=viagem.veiculo_id)
+                viagem = Viagem.objects.select_for_update().get(pk=viagem.pk)
+                reprocessar_leituras_apos_ajuste(
+                    veiculo,
+                    viagem,
+                    nova_distancia=form.cleaned_data['distancia_km'],
+                    motivo=form.cleaned_data['motivo'].strip(),
+                    responsavel=request.user,
+                )
+        except ValidationError as error:
+            form.add_error(None, error)
+        else:
+            messages.success(request, 'A dist?ncia e as leituras posteriores foram atualizadas e registradas no hist?rico.')
+            return redirect('viagem_detail', pk=viagem.pk)
+
+    contexto = _contexto_detalhe_viagem(viagem, True)
+    contexto['form_ajuste_quilometragem'] = form
     return render(request, 'viagem/viagem_detail.html', contexto)

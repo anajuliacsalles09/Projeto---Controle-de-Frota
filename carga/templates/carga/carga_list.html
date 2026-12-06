@@ -42,14 +42,14 @@
         </div>
     </div>
 
-    <div class="col-md-4 col-sm-4">
+    {% if administrador %}<div class="col-md-4 col-sm-4">
         <div class="x_panel record-stat">
             <div class="x_content">
                 <h4>Valor total</h4>
                 <h2>{{ valor_total|default:"0"|br_currency }}</h2>
             </div>
         </div>
-    </div>
+    </div>{% endif %}
 
 </div>
 
@@ -72,7 +72,7 @@
                             <th scope="col">ID</th>
                             <th scope="col">Descrição</th>
                             <th scope="col">Peso (t)</th>
-                            <th scope="col">Valor</th>
+                            {% if administrador %}<th scope="col">Valor</th>{% endif %}
                             <th scope="col">Ações</th>
                         </tr>
                     </thead>
@@ -83,13 +83,13 @@
                             <td>{{ objeto.id }}</td>
                             <td>{{ objeto.descricao }}</td>
                             <td>{{ objeto.peso|kg_to_tons }} t</td>
-                            <td>{{ objeto.valor|br_currency }}</td>
+                            {% if administrador %}<td>{{ objeto.valor|br_currency }}</td>{% endif %}
                             <td>{% include 'partials/record_actions.html' with compact=True show_view=True detail_url='carga_detail' update_url='carga_update' delete_url='carga_delete' list_url='carga_list' can_edit=perms.carga.change_carga can_delete=perms.carga.delete_carga %}</td>
                         </tr>
 
                         {% empty %}
                         <tr>
-                            <td colspan="5" class="text-center">
+                            <td colspan="{% if administrador %}5{% else %}4{% endif %}" class="text-center">
                                 Nenhuma carga cadastrada.
                             </td>
                         </tr>

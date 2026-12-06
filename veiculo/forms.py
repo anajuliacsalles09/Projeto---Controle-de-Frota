@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django import forms
+from django.core.exceptions import ValidationError
 
 from controle_frota.forms import BrazilianDecimalField, BrazilianFloatField, BrazilianNumberInput
 from .models import HistoricoQuilometragem, ObservacaoVeiculo, Veiculo
@@ -57,6 +58,8 @@ class VeiculoForm(forms.ModelForm):
             if self.instance.pk else None
         )
         if self.instance.pk:
+            self.fields['quilometragem_inicial'].disabled = True
+            self.fields.pop('motivo_quilometragem_inicial', None)
             self.initial.setdefault(
                 'capacidade_carga_t',
                 Decimal(str(self.instance.capacidade_carga)) / Decimal('1000'),
@@ -71,6 +74,19 @@ class VeiculoForm(forms.ModelForm):
     def clean(self):
         cleaned_data = super().clean()
         funcionario = cleaned_data.get('funcionario')
+        capacidade_t = cleaned_data.get('capacidade_carga_t')
+        if (
+            self.instance.pk and capacidade_t is not None
+            and capacidade_t * Decimal('1000') != Decimal(str(self.instance.capacidade_carga))
+        ):
+            from carga.capacidade import validar_capacidade_veiculo
+            try:
+                validar_capacidade_veiculo(
+                    self.instance,
+                    capacidade_t * Decimal('1000'),
+                )
+            except ValidationError as error:
+                self.add_error('capacidade_carga_t', error)
         if self.instance.pk:
             current = Decimal(str(self.instance.quilometragem_inicial))
             submitted = cleaned_data.get('quilometragem_inicial')

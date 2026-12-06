@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django import forms
+from django.core.exceptions import ValidationError
 
 from controle_frota.forms import BrazilianDecimalField, BrazilianFloatField, BrazilianNumberInput
 from .models import Carga
@@ -49,13 +50,47 @@ class CargaForm(forms.ModelForm):
             }),
         }
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, viagem=None, **kwargs):
         super().__init__(*args, **kwargs)
+        viagem_contextual = viagem
+        if viagem_contextual is not None:
+            self.fields['viagem'].queryset = self.fields['viagem'].queryset.filter(pk=viagem_contextual.pk)
+            if not self.is_bound:
+                self.initial['viagem'] = viagem_contextual.pk
+        viagem_referencia = viagem_contextual or (self.instance.viagem if self.instance.pk else None)
+        if viagem_referencia is not None:
+            from .capacidade import resumo_capacidade_viagem
+            resumo = resumo_capacidade_viagem(viagem_referencia)
+            peso_atual = Decimal(str(self.instance.peso)) if self.instance.pk and self.instance.viagem_id == viagem_referencia.pk else Decimal('0')
+            disponivel = max(resumo.disponivel_kg + peso_atual, Decimal('0')) / Decimal('1000')
+            self.fields['peso_t'].help_text = (
+                'Capacidade disponível antes desta carga: '
+                f'{disponivel:.4f} t. O servidor valida o peso ao salvar.'
+            )
+        else:
+            self.fields['peso_t'].help_text = 'Selecione uma viagem; a capacidade será validada ao salvar.'
         if self.instance.pk:
             self.initial.setdefault(
                 'peso_t',
                 Decimal(str(self.instance.peso)) / Decimal('1000'),
             )
+
+    def clean(self):
+        cleaned = super().clean()
+        viagem = cleaned.get('viagem')
+        peso_t = cleaned.get('peso_t')
+        capacidade_mudou = not self.instance.pk or bool({'viagem', 'peso_t'} & set(self.changed_data))
+        if capacidade_mudou and viagem is not None and peso_t is not None:
+            from .capacidade import validar_peso_carga
+            try:
+                validar_peso_carga(
+                    viagem,
+                    peso_t * Decimal('1000'),
+                    excluir_carga_id=self.instance.pk,
+                )
+            except ValidationError as error:
+                self.add_error('peso_t', error)
+        return cleaned
 
     def save(self, commit=True):
         carga = super().save(commit=False)
