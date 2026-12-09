@@ -95,6 +95,8 @@ class ViagemForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        if not self.instance.pk or not self.instance.frete_legado:
+            self.fields.pop('valor_frete')
         _configure_city_autocomplete(self)
         if self.instance.pk and not self.is_bound:
             for prefix in ('origem', 'destino'):

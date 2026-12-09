@@ -1,5 +1,5 @@
 {% extends 'crud/form.html' %}
-{% block title %}{% if objeto %}Editar usuário{% else %}Cadastrar usuário{% endif %} | Controle de Frota{% endblock %}
-{% block form_heading %}{% if objeto %}Editar usuário{% else %}Cadastrar usuário{% endif %}{% endblock %}
-{% block form_panel_title %}Dados do usuário{% endblock %}
+{% block title %}{% if objeto %}Editar cadastro{% else %}Cadastrar funcionário{% endif %} | Controle de Frota{% endblock %}
+{% block form_heading %}{% if objeto %}Editar cadastro{% else %}Cadastrar funcionário{% endif %}{% endblock %}
+{% block form_panel_title %}Dados do cadastro{% endblock %}
 {% block form_actions %}{% include 'partials/form_actions.html' with cancel_url='usuario_list' %}{% endblock %}

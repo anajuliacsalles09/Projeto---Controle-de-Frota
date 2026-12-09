@@ -1,8 +1,10 @@
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models.signals import pre_save, post_save, post_delete
 from django.dispatch import receiver
+from controle_frota.valores import valor_valido
 
 
 class Abastecimento(models.Model):
@@ -28,23 +30,31 @@ class Abastecimento(models.Model):
         try:
             litros = Decimal(str(self.litros))
             valor = Decimal(str(self.valor))
-            if not litros.is_finite() or litros <= 0 or not valor.is_finite():
+            if not litros.is_finite() or litros <= 0 or not valor.is_finite() or valor <= 0:
                 return None
             return (valor / litros).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
         except (InvalidOperation, ValueError, TypeError):
             return None
 
-    def clean(self):
-        from django.core.exceptions import ValidationError
+    def validar_quantidade_e_valor(self):
+        erros = {}
+        if self.litros is not None and not valor_valido(self.litros, aceita_zero=False):
+            erros['litros'] = 'Informe uma quantidade de combustível maior que zero.'
+        if self.valor is not None and not valor_valido(self.valor, aceita_zero=False):
+            erros['valor'] = 'Informe um valor de abastecimento maior que zero.'
+        if erros:
+            raise ValidationError(erros)
 
+    def clean(self):
         super().clean()
+        self.validar_quantidade_e_valor()
         if self.viagem_id and self.veiculo_id and self.viagem.veiculo_id != self.veiculo_id:
             raise ValidationError({'veiculo': 'O veículo deve corresponder ao veículo da viagem.'})
 
     def save(self, *args, **kwargs):
-        from django.core.exceptions import ValidationError
         from viagem.models import validar_alteracao_vinculo_viagem
 
+        self.validar_quantidade_e_valor()
         if self.pk:
             anterior = Abastecimento.objects.filter(pk=self.pk).values('viagem_id', 'veiculo_id').first()
             if anterior:

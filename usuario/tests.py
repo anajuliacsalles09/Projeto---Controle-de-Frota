@@ -1,9 +1,41 @@
-from django.test import TestCase
+from django.test import Client, TestCase
 from django.contrib.auth.models import User
 from django.urls import reverse
 
 
 class UnifiedLoginTests(TestCase):
+    def test_login_and_logout_require_csrf_and_logout_requires_post(self):
+        client = Client(enforce_csrf_checks=True)
+        login_url = reverse('login')
+        logout_url = reverse('logout')
+        credentials = {'username': 'csrf-account', 'password': 'Test-login-842!'}
+        user = User.objects.create_user(**credentials)
+
+        self.assertEqual(client.post(login_url, credentials).status_code, 403)
+        self.assertEqual(self.client.put(login_url).status_code, 405)
+        client.get(login_url)
+        response = client.post(login_url, {
+            **credentials, 'csrfmiddlewaretoken': client.cookies['csrftoken'].value,
+        })
+        self.assertRedirects(response, reverse('dashboard'), fetch_redirect_response=False)
+        self.assertEqual(client.session['_auth_user_id'], str(user.pk))
+        self.assertEqual(client.get(logout_url).status_code, 405)
+        self.assertEqual(client.post(logout_url).status_code, 403)
+        self.assertIn('_auth_user_id', client.session)
+        response = client.post(logout_url, {
+            'csrfmiddlewaretoken': client.cookies['csrftoken'].value,
+        })
+        self.assertRedirects(response, reverse('dashboard'), fetch_redirect_response=False)
+        self.assertNotIn('_auth_user_id', client.session)
+
+    def test_legacy_dashboard_redirects_and_requires_login_at_destination(self):
+        dashboard_url = reverse('dashboard')
+        response = self.client.get('/painel/?origem=antiga', follow=True)
+        self.assertEqual(response.redirect_chain, [
+            (dashboard_url, 302),
+            (f'{reverse("login")}?next={dashboard_url}', 302),
+        ])
+
     def test_entry_shows_login_without_profile_choice(self):
         response = self.client.get(reverse('login'))
         self.assertContains(response, 'name="username"')

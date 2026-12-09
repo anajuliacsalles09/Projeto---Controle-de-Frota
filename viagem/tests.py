@@ -1,4 +1,4 @@
-from django.test import TestCase, override_settings
+from django.test import Client, TestCase, TransactionTestCase, override_settings
 from datetime import date
 from decimal import Decimal
 from unittest.mock import patch
@@ -148,8 +148,8 @@ class TripFinancialTests(TestCase):
         self.Despesa = Despesa
         driver = Usuario.objects.create(username='finance-driver', numero=1)
         vehicle = Veiculo.objects.create(placa='DEF1234', modelo='Teste', marca='Teste', ano=2024, quilometragem_inicial=0, status='Ativo', capacidade_carga=1000)
-        self.trip = Viagem.objects.create(usuario=driver, veiculo=vehicle, origem='A', destino='B', data_saida='2026-11-17', data_retorno='2026-11-18', distancia=100, valor_frete=1000, valor_resultado=0, status=Viagem.PENDENTE)
-        self.other = Viagem.objects.create(usuario=driver, veiculo=vehicle, origem='C', destino='D', data_saida='2026-11-17', data_retorno='2026-11-18', distancia=100, valor_frete=500, valor_resultado=0, status=Viagem.PENDENTE)
+        self.trip = Viagem.objects.create(usuario=driver, veiculo=vehicle, origem='A', destino='B', data_saida='2026-11-17', data_retorno='2026-11-18', distancia=100, valor_frete=1000, frete_legado=True, valor_resultado=0, status=Viagem.PENDENTE)
+        self.other = Viagem.objects.create(usuario=driver, veiculo=vehicle, origem='C', destino='D', data_saida='2026-11-17', data_retorno='2026-11-18', distancia=100, valor_frete=500, frete_legado=True, valor_resultado=0, status=Viagem.PENDENTE)
 
     def expense(self, value, trip=None):
         return self.Despesa.objects.create(viagem=trip or self.trip, tipo='Pedagio', descricao='Teste', valor=value, data='2026-11-17')
@@ -159,6 +159,34 @@ class TripFinancialTests(TestCase):
         self.assertEqual(self.trip.calcular_resultado(), 1000)
         self.trip.refresh_from_db()
         self.assertEqual(self.trip.valor_resultado, 1000)
+
+    def test_new_trip_ignores_legacy_value_and_sums_only_known_freight(self):
+        from carga.models import Carga
+        from viagem.models import resumo_financeiro_viagem
+
+        trip = Viagem.objects.create(
+            usuario=self.trip.usuario, veiculo=self.trip.veiculo,
+            origem='A', destino='B', valor_frete=9999,
+        )
+        self.assertNotIn('valor_frete', ViagemForm().fields)
+        self.assertEqual(resumo_financeiro_viagem(trip)['receita_fretes'], Decimal('0.00'))
+        Carga.objects.create(viagem=trip, peso=1, valor=1, frete=Decimal('0.10'))
+        pendente = Carga.objects.create(viagem=trip, peso=1, valor=1)
+        self.expense(0.1, trip)
+        self.expense(0.2, trip)
+        resumo = resumo_financeiro_viagem(trip)
+        self.assertEqual(resumo['receita_fretes'], Decimal('0.10'))
+        self.assertEqual(resumo['outras_despesas'], Decimal('0.30'))
+        self.assertEqual(resumo['resultado_financeiro'], Decimal('-0.20'))
+        self.assertTrue(resumo['receita_parcial'])
+        self.assertIsNone(resumo['margem_financeira_percentual'])
+        pendente.frete = Decimal('0.30')
+        pendente.save()
+        resumo = resumo_financeiro_viagem(trip)
+        self.assertFalse(resumo['receita_parcial'])
+        self.assertEqual(resumo['receita_fretes'], Decimal('0.40'))
+        trip.refresh_from_db()
+        self.assertEqual(Decimal(str(trip.valor_resultado)), Decimal('0.10'))
 
     def test_expenses_are_scoped_to_trip_and_totaled(self):
         self.expense(100)
@@ -287,6 +315,7 @@ class TripFinancialSummaryTests(TestCase):
     def test_legacy_trip_freight_is_used_when_load_freights_are_unset(self):
         from carga.models import Carga
         Carga.objects.filter(viagem=self.trip).update(frete=None)
+        self.trip.frete_legado = True
         self.trip.valor_frete = 4200
         self.trip.save()
         summary = self.resumo_financeiro_viagem(self.trip)
@@ -298,6 +327,7 @@ class TripFinancialSummaryTests(TestCase):
         carga = Carga.objects.filter(viagem=self.trip).order_by('pk').first()
         carga.frete = Decimal('100.00')
         carga.save(update_fields=['frete'])
+        self.trip.frete_legado = True
         self.trip.valor_frete = 4200
         self.trip.save()
         self.assertEqual(
@@ -426,6 +456,15 @@ class RoundTripFinancialTests(TestCase):
         unrelated = Viagem.objects.create(usuario=self.driver, veiculo=self.ida.veiculo, origem='C', destino='D', valor_frete=0)
         self.assertIsNone(resumo_financeiro_ida_volta(unrelated))
 
+    def test_consolidation_flags_pending_freight_on_either_leg(self):
+        from viagem.models import resumo_financeiro_ida_volta
+
+        self.volta.carga_set.update(frete=None)
+        resumo = resumo_financeiro_ida_volta(self.ida)
+        self.assertTrue(resumo['receita_parcial'])
+        self.assertEqual(resumo['totais']['receita_fretes'], Decimal('3500.00'))
+        self.assertEqual(resumo['totais']['resultado_financeiro'], Decimal('1500.00'))
+
     def test_admin_sees_consolidation_and_driver_only_sees_own_leg_records(self):
         from django.contrib.auth.models import User, Permission
         from django.urls import reverse
@@ -441,7 +480,7 @@ class RoundTripFinancialTests(TestCase):
             self.assertEqual({expense.viagem_id for expense in response.context['despesas']}, {trip.pk})
 
         response = self.client.get(reverse('viagem_create'), {'volta_de': self.ida.pk})
-        self.assertEqual(response.context['form'].initial['valor_frete'], 0)
+        self.assertNotIn('valor_frete', response.context['form'].fields)
         self.driver.user_permissions.add(Permission.objects.get(content_type__app_label='viagem', codename='view_viagem'))
         self.client.force_login(self.driver)
         response = self.client.get(reverse('viagem_detail', args=[self.ida.pk]))
@@ -1344,3 +1383,107 @@ class RouteCacheServiceTests(TestCase):
         self.client.force_login(driver)
         denied = self.client.post(reverse('viagem_recalcular_rota', args=[trip.pk]))
         self.assertEqual(denied.status_code, 403)
+
+
+class TripConcurrentCompletionTests(TransactionTestCase):
+    def test_simultaneous_and_repeated_completion_counts_distance_once(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Barrier
+
+        from django.contrib.messages import get_messages
+        from django.db import connections
+        from django.urls import reverse
+
+        vehicle = Veiculo.objects.create(
+            placa='AUD1234', modelo='Teste', marca='Teste', ano=2024,
+            quilometragem_inicial=500000, capacidade_carga=1000,
+        )
+        driver = Usuario.objects.create(username='concurrent-driver', numero=1, veiculo=vehicle)
+        trip = Viagem.objects.create(
+            usuario=driver, veiculo=vehicle, origem='A', destino='B',
+            status=Viagem.EM_ANDAMENTO, data_saida=date(2026, 12, 1),
+            km_saida=500000, km_chegada=500800, distancia=800,
+        )
+        clients = [Client(), Client()]
+        for client in clients:
+            client.force_login(driver)
+        url = reverse('viagem_concluir', args=[trip.pk])
+        data = {'data_retorno': '2026-12-02'}
+        barrier = Barrier(2)
+
+        def concluir(client):
+            try:
+                barrier.wait(timeout=5)
+                response = client.post(url, data)
+                return response.status_code, [message.level_tag for message in get_messages(response.wsgi_request)]
+            finally:
+                connections.close_all()
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            completions = list(pool.map(concluir, clients))
+        self.assertEqual([status for status, _ in completions], [302, 302])
+        self.assertEqual(sum('success' in levels for _, levels in completions), 1)
+        self.assertTrue(any('info' in levels or 'warning' in levels for _, levels in completions))
+        trip.refresh_from_db()
+        self.assertEqual(trip.status, Viagem.CONCLUIDA)
+        completed_at = trip.concluida_em
+        self.assertEqual(clients[0].post(url, data).status_code, 302)
+        trip.refresh_from_db()
+        self.assertEqual(trip.concluida_em, completed_at)
+        self.assertEqual(vehicle.quilometragem_rodada_sistema, 800)
+        self.assertEqual(vehicle.quilometragem_atual_estimada, 500800)
+
+
+class LegacyFreightMigrationTests(TransactionTestCase):
+    def test_forward_and_rollback_preserve_trip_values_and_related_freight(self):
+        from django.db import connection
+        from django.db.migrations.executor import MigrationExecutor
+
+        initial = ('viagem', '0011_alter_viagem_status_alter_viagem_usuario_and_more')
+        latest = ('viagem', '0012_viagem_frete_legado')
+
+        def migrate(target):
+            executor = MigrationExecutor(connection)
+            targets = [leaf for leaf in executor.loader.graph.leaf_nodes() if leaf[0] != 'viagem']
+            targets.append(target)
+            return executor.migrate(targets).apps
+
+        self.addCleanup(migrate, latest)
+        old_apps = migrate(initial)
+        old_trip = old_apps.get_model('viagem', 'Viagem')
+        driver = old_apps.get_model('usuario', 'Usuario').objects.create(
+            username='legacy-migration-driver', numero=1,
+        )
+        vehicle = old_apps.get_model('veiculo', 'Veiculo').objects.create(
+            placa='LEG001', modelo='Teste', marca='Teste', ano=2024,
+            quilometragem_inicial=0, capacidade_carga=1000,
+        )
+        legacy = old_trip.objects.create(
+            usuario_id=driver.pk, veiculo_id=vehicle.pk, origem='A', destino='B',
+            valor_frete=123.45, valor_resultado=67.89,
+        )
+        load = old_apps.get_model('carga', 'Carga').objects.create(
+            viagem_id=legacy.pk, descricao='Carga histórica', peso=100, valor=300,
+            frete=Decimal('42.75'), observacao='Teste',
+        )
+
+        current_apps = migrate(latest)
+        current_trip = current_apps.get_model('viagem', 'Viagem')
+        migrated = current_trip.objects.get(pk=legacy.pk)
+        self.assertTrue(migrated.frete_legado)
+        self.assertEqual((migrated.valor_frete, migrated.valor_resultado), (123.45, 67.89))
+
+        new = Viagem.objects.create(
+            usuario_id=driver.pk, veiculo_id=vehicle.pk, origem='B', destino='C',
+        )
+        self.assertFalse(new.frete_legado)
+        self.assertEqual((new.valor_frete, new.valor_resultado), (0, 0))
+
+        reverted_apps = migrate(initial)
+        reverted_trips = reverted_apps.get_model('viagem', 'Viagem')
+        legacy_after_rollback = reverted_trips.objects.get(pk=legacy.pk)
+        new_after_rollback = reverted_trips.objects.get(pk=new.pk)
+        self.assertEqual((legacy_after_rollback.valor_frete, legacy_after_rollback.valor_resultado), (123.45, 67.89))
+        self.assertEqual((new_after_rollback.valor_frete, new_after_rollback.valor_resultado), (0, 0))
+        reverted_load = reverted_apps.get_model('carga', 'Carga').objects.get(pk=load.pk)
+        self.assertEqual((reverted_load.viagem_id, reverted_load.frete), (legacy.pk, Decimal('42.75')))

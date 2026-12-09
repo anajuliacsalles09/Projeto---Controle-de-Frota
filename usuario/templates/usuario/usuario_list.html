@@ -1,19 +1,19 @@
 
 {% extends 'base.html' %}
 
-{% block title %}Usuários | Controle de Frota{% endblock %}
+{% block title %}Funcionários | Controle de Frota{% endblock %}
 
 {% block content %}
 
 <div class="page-title">
     <div class="title_left">
-        <h3>Usuários cadastrados</h3>
-        <p>Gerencie os usuários e seus respectivos perfis.</p>
+        <h3>Funcionários</h3>
+        <p>Gerencie os cadastros e perfis de acesso.</p>
     </div>
 
     <div class="title_right">
         {% if can_register_users %}<a href="{% url 'usuario_create' %}" class="btn btn-success pull-right">
-            <i class="fa fa-user-plus"></i> Novo usuário
+            <i class="fa fa-user-plus"></i> Novo funcionário
         </a>{% endif %}
     </div>
 </div>
@@ -26,7 +26,7 @@
     <div class="col-md-4 col-sm-4">
         <div class="x_panel record-stat">
             <div class="x_content">
-                <h4>Total de usuários</h4>
+                <h4>Total de contas</h4>
                 <h2>{{ quantidade_usuarios|default:"0" }}</h2>
             </div>
         </div>
@@ -52,14 +52,13 @@
 
 </div>
 
-<!-- Lista de usuários -->
 <div class="row">
     <div class="col-md-12 col-sm-12">
 
         <div class="x_panel">
 
             <div class="x_title">
-                <h2>Lista de usuários</h2>
+                <h2>Funcionários e administradores</h2>
                 <div class="clearfix"></div>
             </div>
 
@@ -72,7 +71,7 @@
                         <thead>
                             <tr>
                                 <th scope="col">Nome</th>
-                                <th scope="col">Usuário</th>
+                                <th scope="col">Nome de usuário</th>
                                 <th scope="col">E-mail</th>
                                 <th scope="col">CPF</th>
                                 <th scope="col">Perfil</th>
@@ -103,7 +102,7 @@
                             {% empty %}
                             <tr>
                                 <td colspan="6" class="text-center">
-                                    Nenhum usuário cadastrado.
+                                    Nenhuma conta cadastrada.
                                 </td>
                             </tr>
                             {% endfor %}

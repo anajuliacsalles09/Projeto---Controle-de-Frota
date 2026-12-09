@@ -12,7 +12,8 @@ from django.core.cache import cache
 from django.core import signing
 from django.db import IntegrityError, transaction, models
 from decimal import Decimal, ROUND_HALF_UP
-from django.db.models import Count, Q, Sum
+from django.db.models import Q
+from controle_frota.valores import arredondar_moeda as _moeda, decimal_de_valor as _decimal, somar_valores
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db.models.signals import pre_delete
@@ -63,7 +64,8 @@ class Viagem(models.Model):
     distancia = models.FloatField(default=0)
     km_saida = models.DecimalField('Quilometragem de saída (km)', max_digits=12, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(0)])
     km_chegada = models.DecimalField('Quilometragem de chegada (km)', max_digits=12, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(0)])
-    valor_frete = models.FloatField()
+    valor_frete = models.FloatField(default=0)
+    frete_legado = models.BooleanField(default=False, editable=False)
     valor_resultado = models.FloatField(default=0, editable=False)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=PENDENTE)
 
@@ -138,7 +140,7 @@ class Viagem(models.Model):
                     or anterior['concluida_em'] != self.concluida_em
                 )
                 if alterou_quilometragem:
-                    raise ValidationError('A quilometragem de uma viagem concluÃ­da sÃ³ pode ser alterada pelo ajuste administrativo com justificativa.')
+                    raise ValidationError('A quilometragem de uma viagem concluída só pode ser alterada pelo ajuste administrativo com justificativa.')
             if anterior and veiculo_pode_mudar and anterior['veiculo_id'] != self.veiculo_id:
                 if anterior['veiculo_id'] is not None:
                     from carga.models import validar_capacidade_viagem
@@ -257,15 +259,11 @@ def resumo_financeiro_ida_volta(viagem):
             'total_despesas', 'resultado_financeiro',
         )
     }
-    return {'trechos': trechos, 'totais': totais}
-
-
-def _decimal(valor):
-    return Decimal(str(valor)) if valor is not None else Decimal('0')
-
-
-def _moeda(valor):
-    return _decimal(valor).quantize(CENTAVO, rounding=ROUND_HALF_UP)
+    return {
+        'trechos': trechos,
+        'totais': totais,
+        'receita_parcial': any(trecho['financeiro']['receita_parcial'] for trecho in trechos),
+    }
 
 
 def resumo_financeiro_viagem(viagem):
@@ -273,25 +271,22 @@ def resumo_financeiro_viagem(viagem):
     from carga.models import Carga
     from despesa.models import Despesa
 
-    cargas = Carga.objects.filter(viagem_id=viagem.pk)
-    fretes_cargas = cargas.aggregate(
-        total=Sum('frete'), quantidade=Count('pk'),
-        sem_frete=Count('pk', filter=Q(frete__isnull=True)),
-    )
-    todos_fretes_informados = (
-        fretes_cargas['quantidade'] > 0 and fretes_cargas['sem_frete'] == 0
-    )
-    receita = _moeda(
-        fretes_cargas['total'] if todos_fretes_informados else viagem.valor_frete
-    )
+    fretes = list(Carga.objects.filter(viagem_id=viagem.pk).values_list('frete', flat=True))
+    fretes_pendentes = fretes.count(None)
+    usa_frete_legado = viagem.frete_legado and (not fretes or fretes_pendentes > 0)
+    receita_parcial = fretes_pendentes > 0 and not usa_frete_legado
+    receita = _moeda(viagem.valor_frete if usa_frete_legado else somar_valores(fretes))
 
-    abastecimentos = Abastecimento.objects.filter(viagem_id=viagem.pk)
-    gastos_abastecimento = _moeda(abastecimentos.aggregate(total=Sum('valor'))['total'])
-    litros = _decimal(abastecimentos.aggregate(total=Sum('litros'))['total'])
-    outras_despesas = _moeda(Despesa.objects.filter(viagem_id=viagem.pk).aggregate(total=Sum('valor'))['total'])
+    abastecimentos = (
+        list(Abastecimento.objects.filter(viagem_id=viagem.pk).values_list('valor', 'litros'))
+        if viagem.pk is not None else []
+    )
+    gastos_abastecimento = _moeda(somar_valores(valor for valor, _ in abastecimentos))
+    litros = somar_valores(litros for _, litros in abastecimentos)
+    outras_despesas = Despesa.calcular_total(viagem)
     total_despesas = _moeda(gastos_abastecimento + outras_despesas)
     resultado = _moeda(receita - total_despesas)
-    margem = (resultado * Decimal('100') / receita).quantize(CENTAVO, rounding=ROUND_HALF_UP) if receita else None
+    margem = (resultado * Decimal('100') / receita).quantize(CENTAVO, rounding=ROUND_HALF_UP) if receita and not receita_parcial else None
     distancia = _decimal(viagem.distancia_prevista_km)
     custo_km = (total_despesas / distancia).quantize(CENTAVO, rounding=ROUND_HALF_UP) if distancia > 0 else None
 
@@ -299,7 +294,9 @@ def resumo_financeiro_viagem(viagem):
     capacidade = resumo_capacidade_viagem(viagem)
     return {
         'receita_fretes': receita,
-        'usa_frete_legado': not todos_fretes_informados,
+        'usa_frete_legado': usa_frete_legado,
+        'fretes_pendentes': fretes_pendentes,
+        'receita_parcial': receita_parcial,
         'gastos_abastecimento': gastos_abastecimento,
         'outras_despesas': outras_despesas,
         'total_despesas': total_despesas,

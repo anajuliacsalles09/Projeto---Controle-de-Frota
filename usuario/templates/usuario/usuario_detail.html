@@ -1,10 +1,10 @@
 {% extends 'crud/detail.html' %}
-{% block title %}Detalhes do usuário | Controle de Frota{% endblock %}
-{% block record_heading %}Detalhes do usuário{% endblock %}
-{% block record_panel_title %}Dados do usuário{% endblock %}
+{% block title %}Detalhes do cadastro | Controle de Frota{% endblock %}
+{% block record_heading %}Detalhes do cadastro{% endblock %}
+{% block record_panel_title %}{% if objeto.is_superuser or objeto.tipo == 'ADMIN' %}Dados do administrador{% else %}Dados do funcionário{% endif %}{% endblock %}
 {% block record_fields %}
     <div><dt>Nome</dt><dd>{{ objeto.nome }}</dd></div>
-    <div><dt>Usuário</dt><dd>{{ objeto.username }}</dd></div>
+    <div><dt>Nome de usuário</dt><dd>{{ objeto.username }}</dd></div>
     <div><dt>E-mail</dt><dd>{{ objeto.email }}</dd></div>
     <div><dt>Perfil</dt><dd>{{ objeto.get_tipo_display }}</dd></div>
     <div><dt>CPF</dt><dd>{{ objeto.cpf }}</dd></div>

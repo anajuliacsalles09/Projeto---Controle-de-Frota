@@ -5,6 +5,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib import messages
 from django.db.models import Sum
+from controle_frota.valores import arredondar_moeda, somar_valores
 from django.core.exceptions import PermissionDenied, ValidationError
 from usuario.models import is_administrator
 from viagem.models import Viagem
@@ -26,9 +27,7 @@ def abastecimento_list(request):
         total=Sum('litros')
     )['total'] or 0
 
-    valor_total = objetos.aggregate(
-        total=Sum('valor')
-    )['total'] or 0
+    valor_total = arredondar_moeda(somar_valores(objetos.values_list('valor', flat=True).iterator()))
 
     return render(request, 'abastecimento/abastecimento_list.html', {
         'objetos': objetos,

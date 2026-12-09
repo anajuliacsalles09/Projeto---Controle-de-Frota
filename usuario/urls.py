@@ -1,5 +1,4 @@
 from django.urls import path
-from django.contrib.auth import views as auth_views
 
 from . import views
 
@@ -9,14 +8,10 @@ urlpatterns = [
     path('registrar/', views.usuario_register, name='usuario_register'),
 
     # Login e logout
-    path('login/', views.ContaLoginView.as_view(), name='login'),
+    path('login/', views.conta_login, name='login'),
     path('login/<str:perfil>/', views.escolher_acesso, name='login_perfil'),
 
-    path(
-        'logout/',
-        auth_views.LogoutView.as_view(),
-        name='logout'
-    ),
+    path('logout/', views.conta_logout, name='logout'),
 
     # CRUD de usuários (área restrita)
     path('', views.usuario_list, name='usuario_list'),

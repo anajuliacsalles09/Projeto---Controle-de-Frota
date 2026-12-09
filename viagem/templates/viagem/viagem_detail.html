@@ -235,15 +235,16 @@
         <div class="x_content">
             <p class="trip-section-note">Valores atuais desta viagem, conforme as cargas, abastecimentos e despesas registrados.</p>
             <dl class="trip-metrics-grid trip-financial-grid">
-                <div class="trip-metric"><dt>Receita total dos fretes</dt><dd>{{ financeiro.receita_fretes|br_currency }}</dd></div>
+                <div class="trip-metric"><dt>{% if financeiro.receita_parcial %}Receita conhecida dos fretes{% else %}Receita total dos fretes{% endif %}</dt><dd>{{ financeiro.receita_fretes|br_currency }}</dd></div>
                 <div class="trip-metric"><dt>Gastos com combustível</dt><dd>{{ financeiro.gastos_abastecimento|br_currency }}</dd></div>
                 <div class="trip-metric"><dt>Demais despesas</dt><dd>{{ financeiro.outras_despesas|br_currency }}</dd></div>
                 <div class="trip-metric"><dt>Total geral de despesas</dt><dd>{{ financeiro.total_despesas|br_currency }}</dd></div>
-                <div class="trip-metric trip-metric-result"><dt>Resultado financeiro</dt><dd>{{ financeiro.resultado_financeiro|br_currency }}</dd></div>
+                <div class="trip-metric trip-metric-result"><dt>Resultado financeiro{% if financeiro.receita_parcial %} parcial{% endif %}</dt><dd>{{ financeiro.resultado_financeiro|br_currency }}</dd></div>
                 <div class="trip-metric"><dt>Margem financeira sobre a receita</dt><dd>{% if financeiro.margem_financeira_percentual is not None %}{{ financeiro.margem_financeira_percentual|br_number:2 }}%{% else %}Não se aplica{% endif %}</dd></div>
                 <div class="trip-metric"><dt>Custo por quilômetro previsto</dt><dd>{% if financeiro.custo_por_km_previsto is not None %}{{ financeiro.custo_por_km_previsto|br_currency }}/km{% else %}Não disponível{% endif %}</dd></div>
             </dl>
             {% if financeiro.usa_frete_legado %}<p class="trip-section-note">Frete legado da viagem: {{ objeto.valor_frete|br_currency }}. Esse valor compõe a receita enquanto os fretes das cargas não estiverem integralmente informados.</p>{% endif %}
+            {% if financeiro.receita_parcial %}<p class="trip-section-note">Cargas com frete pendente: {{ financeiro.fretes_pendentes }}. A receita e o resultado financeiro são parciais, e a margem fica indisponível até que os fretes sejam informados.</p>{% endif %}
         </div>
     </section>
 
@@ -252,13 +253,14 @@
         <div class="x_title"><h2>Resultado consolidado de ida e volta</h2><div class="clearfix"></div></div>
         <div class="x_content">
             <p>Valores registrados em cada trecho, considerando o status indicado.</p>
+            {% if consolidado_ida_volta.receita_parcial %}<p class="trip-section-note">O consolidado de receita e resultado financeiro é parcial. Há cargas com fretes pendentes nos trechos indicados.</p>{% endif %}
             <div class="table-responsive"><table class="table table-striped">
                 <thead><tr><th>Trecho</th><th>Status</th><th>Receita dos fretes</th><th>Abastecimentos</th><th>Demais despesas</th><th>Total de despesas</th><th>Resultado financeiro</th></tr></thead>
                 <tbody>{% for trecho in consolidado_ida_volta.trechos %}
                     <tr>
                         <td><a href="{% url 'viagem_detail' trecho.viagem.pk %}">{{ trecho.viagem.get_tipo_display }} #{{ trecho.viagem.pk|stringformat:"03d" }}</a></td>
                         <td>{% status_badge trecho.viagem.status %}</td>
-                        <td>{{ trecho.financeiro.receita_fretes|br_currency }}</td>
+                        <td>{{ trecho.financeiro.receita_fretes|br_currency }}{% if trecho.financeiro.receita_parcial %} (parcial){% endif %}</td>
                         <td>{{ trecho.financeiro.gastos_abastecimento|br_currency }}</td>
                         <td>{{ trecho.financeiro.outras_despesas|br_currency }}</td>
                         <td>{{ trecho.financeiro.total_despesas|br_currency }}</td>

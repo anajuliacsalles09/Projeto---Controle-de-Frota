@@ -1,9 +1,9 @@
 {% extends 'crud/delete.html' %}
-{% block title %}Excluir usuário | Controle de Frota{% endblock %}
-{% block record_heading %}Excluir usuário{% endblock %}
+{% block title %}Excluir cadastro | Controle de Frota{% endblock %}
+{% block record_heading %}Excluir cadastro{% endblock %}
 {% block record_fields %}
     <div><dt>Nome</dt><dd>{{ objeto.nome }}</dd></div>
-    <div><dt>Usuário</dt><dd>{{ objeto.username }}</dd></div>
+    <div><dt>Nome de usuário</dt><dd>{{ objeto.username }}</dd></div>
     <div><dt>E-mail</dt><dd>{{ objeto.email }}</dd></div>
     <div><dt>Perfil</dt><dd>{{ objeto.get_tipo_display }}</dd></div>
 {% endblock %}

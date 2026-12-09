@@ -1,0 +1,690 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2500" height="2216" viewBox="0 0 2500 2216" role="img">
+<title>SC Transportes | Diagrama de classes</title>
+<rect width="2500" height="2216" fill="#eef3f8"/>
+<text x="40" y="61" fill="#142e46" font-size="36" font-family="Segoe UI, sans-serif" font-weight="bold">SC Transportes | Diagrama de classes</text>
+<text x="40" y="97" fill="#142e46" font-size="21" font-family="Segoe UI, sans-serif" font-weight="normal">Models Django, tipos de dados e associações persistidas</text>
+<text x="40" y="128" fill="#142e46" font-size="18" font-family="Segoe UI, sans-serif" font-weight="normal">PK = chave primária   ·   FK = chave estrangeira   ·   U = único   ·   ? = aceita NULL   ·   M:N = muitos-para-muitos</text>
+<rect x="40" y="155" width="590" height="313" fill="#ffffff"/>
+<rect x="40" y="155" width="590" height="39" fill="#09706e"/>
+<text x="53" y="182" fill="#ffffff" font-size="22" font-family="Segoe UI, sans-serif" font-weight="bold">Usuario</text>
+<text x="517" y="181" fill="#ffffff" font-size="15" font-family="Segoe UI, sans-serif" font-weight="normal">usuario</text>
+<rect x="41" y="194" width="588" height="24" fill="#f6f9fc"/>
+<text x="52" y="212" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">user_ptr</text>
+<text x="338" y="212" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">User</text>
+<text x="560" y="212" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">PK FK</text>
+<text x="52" y="236" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">veiculo</text>
+<text x="338" y="236" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">Veiculo ?</text>
+<text x="560" y="236" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">FK U</text>
+<rect x="41" y="242" width="588" height="24" fill="#f6f9fc"/>
+<text x="52" y="260" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">nome</text>
+<text x="338" y="260" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(100)</text>
+<text x="560" y="260" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="52" y="284" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">cpf</text>
+<text x="338" y="284" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(14)</text>
+<text x="560" y="284" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="41" y="290" width="588" height="24" fill="#f6f9fc"/>
+<text x="52" y="308" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">telefone</text>
+<text x="338" y="308" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(20)</text>
+<text x="560" y="308" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="52" y="332" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">rua</text>
+<text x="338" y="332" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(100)</text>
+<text x="560" y="332" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="41" y="338" width="588" height="24" fill="#f6f9fc"/>
+<text x="52" y="356" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">bairro</text>
+<text x="338" y="356" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(100)</text>
+<text x="560" y="356" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="52" y="380" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">cep</text>
+<text x="338" y="380" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(20)</text>
+<text x="560" y="380" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="41" y="386" width="588" height="24" fill="#f6f9fc"/>
+<text x="52" y="404" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">numero</text>
+<text x="338" y="404" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">IntegerField</text>
+<text x="560" y="404" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="52" y="428" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">logradouro</text>
+<text x="338" y="428" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(100)</text>
+<text x="560" y="428" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="41" y="434" width="588" height="24" fill="#f6f9fc"/>
+<text x="52" y="452" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">tipo</text>
+<text x="338" y="452" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(15)</text>
+<text x="560" y="452" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="40" y="485" width="590" height="385" fill="#ffffff"/>
+<rect x="40" y="485" width="590" height="39" fill="#09706e"/>
+<text x="53" y="512" fill="#ffffff" font-size="22" font-family="Segoe UI, sans-serif" font-weight="bold">Veiculo</text>
+<text x="517" y="511" fill="#ffffff" font-size="15" font-family="Segoe UI, sans-serif" font-weight="normal">veiculo</text>
+<rect x="41" y="524" width="588" height="24" fill="#f6f9fc"/>
+<text x="52" y="542" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">id</text>
+<text x="338" y="542" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">BigAutoField</text>
+<text x="560" y="542" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">PK</text>
+<text x="52" y="566" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">placa</text>
+<text x="338" y="566" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(10)</text>
+<text x="560" y="566" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="41" y="572" width="588" height="24" fill="#f6f9fc"/>
+<text x="52" y="590" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">modelo</text>
+<text x="338" y="590" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(100)</text>
+<text x="560" y="590" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="52" y="614" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">marca</text>
+<text x="338" y="614" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(100)</text>
+<text x="560" y="614" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="41" y="620" width="588" height="24" fill="#f6f9fc"/>
+<text x="52" y="638" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">cor</text>
+<text x="338" y="638" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(50)</text>
+<text x="560" y="638" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="52" y="662" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">observacoes</text>
+<text x="338" y="662" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">TextField</text>
+<text x="560" y="662" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="41" y="668" width="588" height="24" fill="#f6f9fc"/>
+<text x="52" y="686" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">ano</text>
+<text x="338" y="686" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">IntegerField</text>
+<text x="560" y="686" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="52" y="710" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">quilometragem_inicial</text>
+<text x="338" y="710" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">FloatField</text>
+<text x="560" y="710" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="41" y="716" width="588" height="24" fill="#f6f9fc"/>
+<text x="52" y="734" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">quilometragem_base_atual</text>
+<text x="338" y="734" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">DecimalField(18, 2) ?</text>
+<text x="560" y="734" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="52" y="758" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">quilometragem_base_em</text>
+<text x="338" y="758" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">DateTimeField ?</text>
+<text x="560" y="758" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="41" y="764" width="588" height="24" fill="#f6f9fc"/>
+<text x="52" y="782" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">quilometragem_acumulada_base</text>
+<text x="338" y="782" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">DecimalField(18, 2)</text>
+<text x="560" y="782" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="52" y="806" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">quilometragem_acumulada_desde</text>
+<text x="338" y="806" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">DateTimeField ?</text>
+<text x="560" y="806" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="41" y="812" width="588" height="24" fill="#f6f9fc"/>
+<text x="52" y="830" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">status</text>
+<text x="338" y="830" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(50)</text>
+<text x="560" y="830" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="52" y="854" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">capacidade_carga</text>
+<text x="338" y="854" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">FloatField</text>
+<text x="560" y="854" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="40" y="887" width="590" height="169" fill="#ffffff"/>
+<rect x="40" y="887" width="590" height="39" fill="#09706e"/>
+<text x="53" y="914" fill="#ffffff" font-size="22" font-family="Segoe UI, sans-serif" font-weight="bold">ObservacaoVeiculo</text>
+<text x="517" y="913" fill="#ffffff" font-size="15" font-family="Segoe UI, sans-serif" font-weight="normal">veiculo</text>
+<rect x="41" y="926" width="588" height="24" fill="#f6f9fc"/>
+<text x="52" y="944" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">id</text>
+<text x="338" y="944" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">BigAutoField</text>
+<text x="560" y="944" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">PK</text>
+<text x="52" y="968" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">veiculo</text>
+<text x="338" y="968" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">Veiculo</text>
+<text x="560" y="968" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">FK</text>
+<rect x="41" y="974" width="588" height="24" fill="#f6f9fc"/>
+<text x="52" y="992" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">usuario</text>
+<text x="338" y="992" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">Usuario</text>
+<text x="560" y="992" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">FK</text>
+<text x="52" y="1016" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">texto</text>
+<text x="338" y="1016" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">TextField(1000)</text>
+<text x="560" y="1016" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="41" y="1022" width="588" height="24" fill="#f6f9fc"/>
+<text x="52" y="1040" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">criada_em</text>
+<text x="338" y="1040" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">DateTimeField</text>
+<text x="560" y="1040" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="650" y="155" width="590" height="553" fill="#ffffff"/>
+<rect x="650" y="155" width="590" height="39" fill="#09706e"/>
+<text x="663" y="182" fill="#ffffff" font-size="22" font-family="Segoe UI, sans-serif" font-weight="bold">Viagem</text>
+<text x="1127" y="181" fill="#ffffff" font-size="15" font-family="Segoe UI, sans-serif" font-weight="normal">viagem</text>
+<rect x="651" y="194" width="588" height="24" fill="#f6f9fc"/>
+<text x="662" y="212" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">id</text>
+<text x="948" y="212" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">BigAutoField</text>
+<text x="1170" y="212" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">PK</text>
+<text x="662" y="236" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">usuario</text>
+<text x="948" y="236" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">Usuario</text>
+<text x="1170" y="236" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">FK</text>
+<rect x="651" y="242" width="588" height="24" fill="#f6f9fc"/>
+<text x="662" y="260" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">veiculo</text>
+<text x="948" y="260" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">Veiculo</text>
+<text x="1170" y="260" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">FK</text>
+<text x="662" y="284" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">tipo</text>
+<text x="948" y="284" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(5)</text>
+<text x="1170" y="284" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="651" y="290" width="588" height="24" fill="#f6f9fc"/>
+<text x="662" y="308" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">viagem_relacionada</text>
+<text x="948" y="308" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">Viagem ?</text>
+<text x="1170" y="308" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">FK U</text>
+<text x="662" y="332" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">rota_cache</text>
+<text x="948" y="332" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">RotaCache ?</text>
+<text x="1170" y="332" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">FK</text>
+<rect x="651" y="338" width="588" height="24" fill="#f6f9fc"/>
+<text x="662" y="356" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">origem</text>
+<text x="948" y="356" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(100)</text>
+<text x="1170" y="356" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="662" y="380" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">origem_latitude</text>
+<text x="948" y="380" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">FloatField ?</text>
+<text x="1170" y="380" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="651" y="386" width="588" height="24" fill="#f6f9fc"/>
+<text x="662" y="404" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">origem_longitude</text>
+<text x="948" y="404" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">FloatField ?</text>
+<text x="1170" y="404" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="662" y="428" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">data_saida</text>
+<text x="948" y="428" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">DateField ?</text>
+<text x="1170" y="428" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="651" y="434" width="588" height="24" fill="#f6f9fc"/>
+<text x="662" y="452" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">data_retorno</text>
+<text x="948" y="452" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">DateField ?</text>
+<text x="1170" y="452" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="662" y="476" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">concluida_em</text>
+<text x="948" y="476" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">DateTimeField ?</text>
+<text x="1170" y="476" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="651" y="482" width="588" height="24" fill="#f6f9fc"/>
+<text x="662" y="500" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">destino</text>
+<text x="948" y="500" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(100)</text>
+<text x="1170" y="500" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="662" y="524" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">destino_latitude</text>
+<text x="948" y="524" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">FloatField ?</text>
+<text x="1170" y="524" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="651" y="530" width="588" height="24" fill="#f6f9fc"/>
+<text x="662" y="548" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">destino_longitude</text>
+<text x="948" y="548" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">FloatField ?</text>
+<text x="1170" y="548" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="662" y="572" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">distancia</text>
+<text x="948" y="572" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">FloatField</text>
+<text x="1170" y="572" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="651" y="578" width="588" height="24" fill="#f6f9fc"/>
+<text x="662" y="596" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">km_saida</text>
+<text x="948" y="596" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">DecimalField(12, 2) ?</text>
+<text x="1170" y="596" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="662" y="620" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">km_chegada</text>
+<text x="948" y="620" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">DecimalField(12, 2) ?</text>
+<text x="1170" y="620" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="651" y="626" width="588" height="24" fill="#f6f9fc"/>
+<text x="662" y="644" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">valor_frete</text>
+<text x="948" y="644" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">FloatField</text>
+<text x="1170" y="644" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="662" y="668" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">valor_resultado</text>
+<text x="948" y="668" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">FloatField</text>
+<text x="1170" y="668" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="651" y="674" width="588" height="24" fill="#f6f9fc"/>
+<text x="662" y="692" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">status</text>
+<text x="948" y="692" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(20)</text>
+<text x="1170" y="692" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="650" y="698" width="590" height="24" fill="#ffffff"/>
+<text x="662" y="716" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">frete_legado</text>
+<text x="948" y="716" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">BooleanField</text>
+<rect x="650" y="725" width="590" height="385" fill="#ffffff"/>
+<rect x="650" y="725" width="590" height="39" fill="#09706e"/>
+<text x="663" y="752" fill="#ffffff" font-size="22" font-family="Segoe UI, sans-serif" font-weight="bold">RotaCache</text>
+<text x="1127" y="751" fill="#ffffff" font-size="15" font-family="Segoe UI, sans-serif" font-weight="normal">viagem</text>
+<rect x="651" y="764" width="588" height="24" fill="#f6f9fc"/>
+<text x="662" y="782" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">id</text>
+<text x="948" y="782" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">BigAutoField</text>
+<text x="1170" y="782" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">PK</text>
+<text x="662" y="806" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">cache_key</text>
+<text x="948" y="806" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(64)</text>
+<text x="1170" y="806" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">U</text>
+<rect x="651" y="812" width="588" height="24" fill="#f6f9fc"/>
+<text x="662" y="830" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">origem_consulta</text>
+<text x="948" y="830" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(255)</text>
+<text x="1170" y="830" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="662" y="854" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">destino_consulta</text>
+<text x="948" y="854" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(255)</text>
+<text x="1170" y="854" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="651" y="860" width="588" height="24" fill="#f6f9fc"/>
+<text x="662" y="878" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">perfil</text>
+<text x="948" y="878" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(30)</text>
+<text x="1170" y="878" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="662" y="902" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">origem_nome</text>
+<text x="948" y="902" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(255)</text>
+<text x="1170" y="902" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="651" y="908" width="588" height="24" fill="#f6f9fc"/>
+<text x="662" y="926" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">destino_nome</text>
+<text x="948" y="926" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(255)</text>
+<text x="1170" y="926" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="662" y="950" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">origem_latitude</text>
+<text x="948" y="950" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">FloatField</text>
+<text x="1170" y="950" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="651" y="956" width="588" height="24" fill="#f6f9fc"/>
+<text x="662" y="974" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">origem_longitude</text>
+<text x="948" y="974" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">FloatField</text>
+<text x="1170" y="974" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="662" y="998" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">destino_latitude</text>
+<text x="948" y="998" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">FloatField</text>
+<text x="1170" y="998" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="651" y="1004" width="588" height="24" fill="#f6f9fc"/>
+<text x="662" y="1022" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">destino_longitude</text>
+<text x="948" y="1022" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">FloatField</text>
+<text x="1170" y="1022" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="662" y="1046" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">distancia_km</text>
+<text x="948" y="1046" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">FloatField</text>
+<text x="1170" y="1046" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="651" y="1052" width="588" height="24" fill="#f6f9fc"/>
+<text x="662" y="1070" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">geometria</text>
+<text x="948" y="1070" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">JSONField</text>
+<text x="1170" y="1070" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="662" y="1094" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">criada_em</text>
+<text x="948" y="1094" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">DateTimeField</text>
+<text x="1170" y="1094" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="650" y="1127" width="590" height="217" fill="#ffffff"/>
+<rect x="650" y="1127" width="590" height="39" fill="#09706e"/>
+<text x="663" y="1154" fill="#ffffff" font-size="22" font-family="Segoe UI, sans-serif" font-weight="bold">Carga</text>
+<text x="1127" y="1153" fill="#ffffff" font-size="15" font-family="Segoe UI, sans-serif" font-weight="normal">carga</text>
+<rect x="651" y="1166" width="588" height="24" fill="#f6f9fc"/>
+<text x="662" y="1184" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">id</text>
+<text x="948" y="1184" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">BigAutoField</text>
+<text x="1170" y="1184" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">PK</text>
+<text x="662" y="1208" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">viagem</text>
+<text x="948" y="1208" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">Viagem</text>
+<text x="1170" y="1208" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">FK</text>
+<rect x="651" y="1214" width="588" height="24" fill="#f6f9fc"/>
+<text x="662" y="1232" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">descricao</text>
+<text x="948" y="1232" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(255)</text>
+<text x="1170" y="1232" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="662" y="1256" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">peso</text>
+<text x="948" y="1256" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">FloatField</text>
+<text x="1170" y="1256" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="651" y="1262" width="588" height="24" fill="#f6f9fc"/>
+<text x="662" y="1280" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">valor</text>
+<text x="948" y="1280" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">FloatField</text>
+<text x="1170" y="1280" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="662" y="1304" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">frete</text>
+<text x="948" y="1304" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">DecimalField(14, 2) ?</text>
+<text x="1170" y="1304" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="651" y="1310" width="588" height="24" fill="#f6f9fc"/>
+<text x="662" y="1328" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">observacao</text>
+<text x="948" y="1328" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(255)</text>
+<text x="1170" y="1328" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="1260" y="155" width="590" height="337" fill="#ffffff"/>
+<rect x="1260" y="155" width="590" height="39" fill="#09706e"/>
+<text x="1273" y="182" fill="#ffffff" font-size="22" font-family="Segoe UI, sans-serif" font-weight="bold">HistoricoQuilometragemViagem</text>
+<text x="1737" y="181" fill="#ffffff" font-size="15" font-family="Segoe UI, sans-serif" font-weight="normal">viagem</text>
+<rect x="1261" y="194" width="588" height="24" fill="#f6f9fc"/>
+<text x="1272" y="212" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">id</text>
+<text x="1558" y="212" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">BigAutoField</text>
+<text x="1780" y="212" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">PK</text>
+<text x="1272" y="236" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">viagem</text>
+<text x="1558" y="236" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">Viagem</text>
+<text x="1780" y="236" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">FK</text>
+<rect x="1261" y="242" width="588" height="24" fill="#f6f9fc"/>
+<text x="1272" y="260" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">tipo</text>
+<text x="1558" y="260" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(20)</text>
+<text x="1780" y="260" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="1272" y="284" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">distancia_anterior</text>
+<text x="1558" y="284" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">FloatField</text>
+<text x="1780" y="284" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="1261" y="290" width="588" height="24" fill="#f6f9fc"/>
+<text x="1272" y="308" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">distancia_nova</text>
+<text x="1558" y="308" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">FloatField</text>
+<text x="1780" y="308" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="1272" y="332" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">km_saida_anterior</text>
+<text x="1558" y="332" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">DecimalField(12, 2) ?</text>
+<text x="1780" y="332" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="1261" y="338" width="588" height="24" fill="#f6f9fc"/>
+<text x="1272" y="356" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">km_saida_nova</text>
+<text x="1558" y="356" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">DecimalField(12, 2) ?</text>
+<text x="1780" y="356" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="1272" y="380" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">km_chegada_anterior</text>
+<text x="1558" y="380" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">DecimalField(12, 2) ?</text>
+<text x="1780" y="380" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="1261" y="386" width="588" height="24" fill="#f6f9fc"/>
+<text x="1272" y="404" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">km_chegada_nova</text>
+<text x="1558" y="404" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">DecimalField(12, 2) ?</text>
+<text x="1780" y="404" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="1272" y="428" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">motivo</text>
+<text x="1558" y="428" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">TextField</text>
+<text x="1780" y="428" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="1261" y="434" width="588" height="24" fill="#f6f9fc"/>
+<text x="1272" y="452" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">responsavel</text>
+<text x="1558" y="452" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">User ?</text>
+<text x="1780" y="452" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">FK</text>
+<text x="1272" y="476" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">criada_em</text>
+<text x="1558" y="476" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">DateTimeField</text>
+<text x="1780" y="476" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="1260" y="509" width="590" height="241" fill="#ffffff"/>
+<rect x="1260" y="509" width="590" height="39" fill="#09706e"/>
+<text x="1273" y="536" fill="#ffffff" font-size="22" font-family="Segoe UI, sans-serif" font-weight="bold">HistoricoQuilometragem</text>
+<text x="1737" y="535" fill="#ffffff" font-size="15" font-family="Segoe UI, sans-serif" font-weight="normal">veiculo</text>
+<rect x="1261" y="548" width="588" height="24" fill="#f6f9fc"/>
+<text x="1272" y="566" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">id</text>
+<text x="1558" y="566" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">BigAutoField</text>
+<text x="1780" y="566" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">PK</text>
+<text x="1272" y="590" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">veiculo</text>
+<text x="1558" y="590" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">Veiculo</text>
+<text x="1780" y="590" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">FK</text>
+<rect x="1261" y="596" width="588" height="24" fill="#f6f9fc"/>
+<text x="1272" y="614" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">tipo</text>
+<text x="1558" y="614" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(10)</text>
+<text x="1780" y="614" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="1272" y="638" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">valor_anterior</text>
+<text x="1558" y="638" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">DecimalField(18, 6) ?</text>
+<text x="1780" y="638" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="1261" y="644" width="588" height="24" fill="#f6f9fc"/>
+<text x="1272" y="662" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">valor_novo</text>
+<text x="1558" y="662" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">DecimalField(18, 6)</text>
+<text x="1780" y="662" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="1272" y="686" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">responsavel</text>
+<text x="1558" y="686" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">User ?</text>
+<text x="1780" y="686" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">FK</text>
+<rect x="1261" y="692" width="588" height="24" fill="#f6f9fc"/>
+<text x="1272" y="710" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">criada_em</text>
+<text x="1558" y="710" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">DateTimeField</text>
+<text x="1780" y="710" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="1272" y="734" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">motivo</text>
+<text x="1558" y="734" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">TextField</text>
+<text x="1780" y="734" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="1260" y="767" width="590" height="241" fill="#ffffff"/>
+<rect x="1260" y="767" width="590" height="39" fill="#09706e"/>
+<text x="1273" y="794" fill="#ffffff" font-size="22" font-family="Segoe UI, sans-serif" font-weight="bold">Abastecimento</text>
+<text x="1737" y="793" fill="#ffffff" font-size="15" font-family="Segoe UI, sans-serif" font-weight="normal">abastecimento</text>
+<rect x="1261" y="806" width="588" height="24" fill="#f6f9fc"/>
+<text x="1272" y="824" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">id</text>
+<text x="1558" y="824" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">BigAutoField</text>
+<text x="1780" y="824" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">PK</text>
+<text x="1272" y="848" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">veiculo</text>
+<text x="1558" y="848" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">Veiculo</text>
+<text x="1780" y="848" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">FK</text>
+<rect x="1261" y="854" width="588" height="24" fill="#f6f9fc"/>
+<text x="1272" y="872" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">viagem</text>
+<text x="1558" y="872" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">Viagem ?</text>
+<text x="1780" y="872" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">FK</text>
+<text x="1272" y="896" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">litros</text>
+<text x="1558" y="896" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">FloatField</text>
+<text x="1780" y="896" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="1261" y="902" width="588" height="24" fill="#f6f9fc"/>
+<text x="1272" y="920" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">valor</text>
+<text x="1558" y="920" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">FloatField</text>
+<text x="1780" y="920" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="1272" y="944" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">data</text>
+<text x="1558" y="944" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">DateField</text>
+<text x="1780" y="944" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="1261" y="950" width="588" height="24" fill="#f6f9fc"/>
+<text x="1272" y="968" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">tipo_combustivel</text>
+<text x="1558" y="968" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(50)</text>
+<text x="1780" y="968" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="1272" y="992" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">nome_posto</text>
+<text x="1558" y="992" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(100)</text>
+<text x="1780" y="992" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="1260" y="1025" width="590" height="217" fill="#ffffff"/>
+<rect x="1260" y="1025" width="590" height="39" fill="#09706e"/>
+<text x="1273" y="1052" fill="#ffffff" font-size="22" font-family="Segoe UI, sans-serif" font-weight="bold">Manutencao</text>
+<text x="1737" y="1051" fill="#ffffff" font-size="15" font-family="Segoe UI, sans-serif" font-weight="normal">manutencao</text>
+<rect x="1261" y="1064" width="588" height="24" fill="#f6f9fc"/>
+<text x="1272" y="1082" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">id</text>
+<text x="1558" y="1082" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">BigAutoField</text>
+<text x="1780" y="1082" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">PK</text>
+<text x="1272" y="1106" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">veiculo</text>
+<text x="1558" y="1106" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">Veiculo</text>
+<text x="1780" y="1106" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">FK</text>
+<rect x="1261" y="1112" width="588" height="24" fill="#f6f9fc"/>
+<text x="1272" y="1130" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">tipo</text>
+<text x="1558" y="1130" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(100)</text>
+<text x="1780" y="1130" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="1272" y="1154" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">descricao</text>
+<text x="1558" y="1154" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(255)</text>
+<text x="1780" y="1154" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="1261" y="1160" width="588" height="24" fill="#f6f9fc"/>
+<text x="1272" y="1178" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">data</text>
+<text x="1558" y="1178" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">DateField</text>
+<text x="1780" y="1178" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="1272" y="1202" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">valor</text>
+<text x="1558" y="1202" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">FloatField</text>
+<text x="1780" y="1202" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="1261" y="1208" width="588" height="24" fill="#f6f9fc"/>
+<text x="1272" y="1226" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">status</text>
+<text x="1558" y="1226" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(12)</text>
+<text x="1780" y="1226" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="1260" y="1259" width="590" height="193" fill="#ffffff"/>
+<rect x="1260" y="1259" width="590" height="39" fill="#09706e"/>
+<text x="1273" y="1286" fill="#ffffff" font-size="22" font-family="Segoe UI, sans-serif" font-weight="bold">Despesa</text>
+<text x="1737" y="1285" fill="#ffffff" font-size="15" font-family="Segoe UI, sans-serif" font-weight="normal">despesa</text>
+<rect x="1261" y="1298" width="588" height="24" fill="#f6f9fc"/>
+<text x="1272" y="1316" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">id</text>
+<text x="1558" y="1316" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">BigAutoField</text>
+<text x="1780" y="1316" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">PK</text>
+<text x="1272" y="1340" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">viagem</text>
+<text x="1558" y="1340" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">Viagem ?</text>
+<text x="1780" y="1340" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">FK</text>
+<rect x="1261" y="1346" width="588" height="24" fill="#f6f9fc"/>
+<text x="1272" y="1364" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">tipo</text>
+<text x="1558" y="1364" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(100)</text>
+<text x="1780" y="1364" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="1272" y="1388" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">descricao</text>
+<text x="1558" y="1388" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(255)</text>
+<text x="1780" y="1388" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="1261" y="1394" width="588" height="24" fill="#f6f9fc"/>
+<text x="1272" y="1412" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">valor</text>
+<text x="1558" y="1412" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">FloatField</text>
+<text x="1780" y="1412" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="1272" y="1436" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">data</text>
+<text x="1558" y="1436" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">DateField</text>
+<text x="1780" y="1436" fill="#09706e" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="1870" y="155" width="590" height="361" fill="#ffffff"/>
+<rect x="1870" y="155" width="590" height="39" fill="#415268"/>
+<text x="1883" y="182" fill="#ffffff" font-size="22" font-family="Segoe UI, sans-serif" font-weight="bold">User</text>
+<text x="2347" y="181" fill="#ffffff" font-size="15" font-family="Segoe UI, sans-serif" font-weight="normal">auth</text>
+<rect x="1871" y="194" width="588" height="24" fill="#f6f9fc"/>
+<text x="1882" y="212" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">id</text>
+<text x="2168" y="212" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">AutoField</text>
+<text x="2390" y="212" fill="#415268" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">PK</text>
+<text x="1882" y="236" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">password</text>
+<text x="2168" y="236" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(128)</text>
+<text x="2390" y="236" fill="#415268" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="1871" y="242" width="588" height="24" fill="#f6f9fc"/>
+<text x="1882" y="260" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">last_login</text>
+<text x="2168" y="260" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">DateTimeField ?</text>
+<text x="2390" y="260" fill="#415268" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="1882" y="284" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">is_superuser</text>
+<text x="2168" y="284" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">BooleanField</text>
+<text x="2390" y="284" fill="#415268" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="1871" y="290" width="588" height="24" fill="#f6f9fc"/>
+<text x="1882" y="308" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">username</text>
+<text x="2168" y="308" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(150)</text>
+<text x="2390" y="308" fill="#415268" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">U</text>
+<text x="1882" y="332" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">first_name</text>
+<text x="2168" y="332" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(150)</text>
+<text x="2390" y="332" fill="#415268" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="1871" y="338" width="588" height="24" fill="#f6f9fc"/>
+<text x="1882" y="356" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">last_name</text>
+<text x="2168" y="356" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(150)</text>
+<text x="2390" y="356" fill="#415268" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="1882" y="380" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">email</text>
+<text x="2168" y="380" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">EmailField(254)</text>
+<text x="2390" y="380" fill="#415268" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="1871" y="386" width="588" height="24" fill="#f6f9fc"/>
+<text x="1882" y="404" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">is_staff</text>
+<text x="2168" y="404" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">BooleanField</text>
+<text x="2390" y="404" fill="#415268" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="1882" y="428" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">is_active</text>
+<text x="2168" y="428" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">BooleanField</text>
+<text x="2390" y="428" fill="#415268" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="1871" y="434" width="588" height="24" fill="#f6f9fc"/>
+<text x="1882" y="452" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">date_joined</text>
+<text x="2168" y="452" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">DateTimeField</text>
+<text x="2390" y="452" fill="#415268" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="1882" y="476" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">groups</text>
+<text x="2168" y="476" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">Group[]</text>
+<text x="2390" y="476" fill="#415268" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">M:N</text>
+<rect x="1871" y="482" width="588" height="24" fill="#f6f9fc"/>
+<text x="1882" y="500" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">user_permissions</text>
+<text x="2168" y="500" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">Permission[]</text>
+<text x="2390" y="500" fill="#415268" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">M:N</text>
+<rect x="1870" y="533" width="590" height="121" fill="#ffffff"/>
+<rect x="1870" y="533" width="590" height="39" fill="#415268"/>
+<text x="1883" y="560" fill="#ffffff" font-size="22" font-family="Segoe UI, sans-serif" font-weight="bold">Group</text>
+<text x="2347" y="559" fill="#ffffff" font-size="15" font-family="Segoe UI, sans-serif" font-weight="normal">auth</text>
+<rect x="1871" y="572" width="588" height="24" fill="#f6f9fc"/>
+<text x="1882" y="590" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">id</text>
+<text x="2168" y="590" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">AutoField</text>
+<text x="2390" y="590" fill="#415268" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">PK</text>
+<text x="1882" y="614" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">name</text>
+<text x="2168" y="614" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(150)</text>
+<text x="2390" y="614" fill="#415268" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">U</text>
+<rect x="1871" y="620" width="588" height="24" fill="#f6f9fc"/>
+<text x="1882" y="638" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">permissions</text>
+<text x="2168" y="638" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">Permission[]</text>
+<text x="2390" y="638" fill="#415268" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">M:N</text>
+<rect x="1870" y="671" width="590" height="145" fill="#ffffff"/>
+<rect x="1870" y="671" width="590" height="39" fill="#415268"/>
+<text x="1883" y="698" fill="#ffffff" font-size="22" font-family="Segoe UI, sans-serif" font-weight="bold">Permission</text>
+<text x="2347" y="697" fill="#ffffff" font-size="15" font-family="Segoe UI, sans-serif" font-weight="normal">auth</text>
+<rect x="1871" y="710" width="588" height="24" fill="#f6f9fc"/>
+<text x="1882" y="728" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">id</text>
+<text x="2168" y="728" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">AutoField</text>
+<text x="2390" y="728" fill="#415268" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">PK</text>
+<text x="1882" y="752" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">name</text>
+<text x="2168" y="752" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(255)</text>
+<text x="2390" y="752" fill="#415268" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="1871" y="758" width="588" height="24" fill="#f6f9fc"/>
+<text x="1882" y="776" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">content_type</text>
+<text x="2168" y="776" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">ContentType</text>
+<text x="2390" y="776" fill="#415268" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">FK</text>
+<text x="1882" y="800" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">codename</text>
+<text x="2168" y="800" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(100)</text>
+<text x="2390" y="800" fill="#415268" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="1870" y="833" width="590" height="121" fill="#ffffff"/>
+<rect x="1870" y="833" width="590" height="39" fill="#415268"/>
+<text x="1883" y="860" fill="#ffffff" font-size="22" font-family="Segoe UI, sans-serif" font-weight="bold">ContentType</text>
+<text x="2347" y="859" fill="#ffffff" font-size="15" font-family="Segoe UI, sans-serif" font-weight="normal">contenttypes</text>
+<rect x="1871" y="872" width="588" height="24" fill="#f6f9fc"/>
+<text x="1882" y="890" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">id</text>
+<text x="2168" y="890" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">AutoField</text>
+<text x="2390" y="890" fill="#415268" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold">PK</text>
+<text x="1882" y="914" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">app_label</text>
+<text x="2168" y="914" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(100)</text>
+<text x="2390" y="914" fill="#415268" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<rect x="1871" y="920" width="588" height="24" fill="#f6f9fc"/>
+<text x="1882" y="938" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">model</text>
+<text x="2168" y="938" fill="#142e46" font-size="16" font-family="Consolas, monospace" font-weight="normal">CharField(100)</text>
+<text x="2390" y="938" fill="#415268" font-size="14" font-family="Segoe UI, sans-serif" font-weight="bold"></text>
+<text x="40" y="1496" fill="#142e46" font-size="27" font-family="Segoe UI, sans-serif" font-weight="bold">Associações e cardinalidades</text>
+<text x="40" y="1524" fill="#142e46" font-size="18" font-family="Segoe UI, sans-serif" font-weight="normal">Cada linha identifica um campo relacional. As cardinalidades indicam quantas instâncias participam em cada direção.</text>
+<rect x="40" y="1540" width="2420" height="34" fill="#233e56"/>
+<text x="52" y="1563" fill="#ffffff" font-size="17" font-family="Segoe UI, sans-serif" font-weight="bold">Origem e campo</text>
+<text x="670" y="1563" fill="#ffffff" font-size="17" font-family="Segoe UI, sans-serif" font-weight="bold">Classe de destino</text>
+<text x="1020" y="1563" fill="#ffffff" font-size="17" font-family="Segoe UI, sans-serif" font-weight="bold">Destinos por origem</text>
+<text x="1350" y="1563" fill="#ffffff" font-size="17" font-family="Segoe UI, sans-serif" font-weight="bold">Origens por destino</text>
+<text x="1680" y="1563" fill="#ffffff" font-size="17" font-family="Segoe UI, sans-serif" font-weight="bold">Exclusão do destino / vínculo</text>
+<rect x="40" y="1574" width="2420" height="28" fill="#e7eff6"/>
+<text x="52" y="1594" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">Usuario.user_ptr</text>
+<text x="670" y="1594" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">User</text>
+<text x="1020" y="1594" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">1</text>
+<text x="1350" y="1594" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">0..1</text>
+<text x="1680" y="1594" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">CASCADE · herança de auth.User</text>
+<rect x="40" y="1602" width="2420" height="28" fill="#ffffff"/>
+<text x="52" y="1622" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">Usuario.veiculo</text>
+<text x="670" y="1622" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">Veiculo</text>
+<text x="1020" y="1622" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">0..1</text>
+<text x="1350" y="1622" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">0..1</text>
+<text x="1680" y="1622" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">SET_NULL · funcionário/veículo</text>
+<rect x="40" y="1630" width="2420" height="28" fill="#e7eff6"/>
+<text x="52" y="1650" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">ObservacaoVeiculo.veiculo</text>
+<text x="670" y="1650" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">Veiculo</text>
+<text x="1020" y="1650" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">1</text>
+<text x="1350" y="1650" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">0..*</text>
+<text x="1680" y="1650" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">CASCADE</text>
+<rect x="40" y="1658" width="2420" height="28" fill="#ffffff"/>
+<text x="52" y="1678" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">ObservacaoVeiculo.usuario</text>
+<text x="670" y="1678" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">Usuario</text>
+<text x="1020" y="1678" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">1</text>
+<text x="1350" y="1678" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">0..*</text>
+<text x="1680" y="1678" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">CASCADE</text>
+<rect x="40" y="1686" width="2420" height="28" fill="#e7eff6"/>
+<text x="52" y="1706" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">Viagem.usuario</text>
+<text x="670" y="1706" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">Usuario</text>
+<text x="1020" y="1706" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">1</text>
+<text x="1350" y="1706" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">0..*</text>
+<text x="1680" y="1706" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">PROTECT</text>
+<rect x="40" y="1714" width="2420" height="28" fill="#ffffff"/>
+<text x="52" y="1734" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">Viagem.veiculo</text>
+<text x="670" y="1734" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">Veiculo</text>
+<text x="1020" y="1734" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">1</text>
+<text x="1350" y="1734" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">0..*</text>
+<text x="1680" y="1734" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">PROTECT</text>
+<rect x="40" y="1742" width="2420" height="28" fill="#e7eff6"/>
+<text x="52" y="1762" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">Viagem.viagem_relacionada</text>
+<text x="670" y="1762" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">Viagem</text>
+<text x="1020" y="1762" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">0..1</text>
+<text x="1350" y="1762" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">0..1</text>
+<text x="1680" y="1762" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">PROTECT · ida/volta</text>
+<rect x="40" y="1770" width="2420" height="28" fill="#ffffff"/>
+<text x="52" y="1790" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">Viagem.rota_cache</text>
+<text x="670" y="1790" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">RotaCache</text>
+<text x="1020" y="1790" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">0..1</text>
+<text x="1350" y="1790" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">0..*</text>
+<text x="1680" y="1790" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">SET_NULL</text>
+<rect x="40" y="1798" width="2420" height="28" fill="#e7eff6"/>
+<text x="52" y="1818" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">Carga.viagem</text>
+<text x="670" y="1818" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">Viagem</text>
+<text x="1020" y="1818" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">1</text>
+<text x="1350" y="1818" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">0..*</text>
+<text x="1680" y="1818" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">PROTECT</text>
+<rect x="40" y="1826" width="2420" height="28" fill="#ffffff"/>
+<text x="52" y="1846" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">HistoricoQuilometragemViagem.viagem</text>
+<text x="670" y="1846" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">Viagem</text>
+<text x="1020" y="1846" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">1</text>
+<text x="1350" y="1846" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">0..*</text>
+<text x="1680" y="1846" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">CASCADE</text>
+<rect x="40" y="1854" width="2420" height="28" fill="#e7eff6"/>
+<text x="52" y="1874" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">HistoricoQuilometragemViagem.responsavel</text>
+<text x="670" y="1874" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">User</text>
+<text x="1020" y="1874" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">0..1</text>
+<text x="1350" y="1874" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">0..*</text>
+<text x="1680" y="1874" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">SET_NULL</text>
+<rect x="40" y="1882" width="2420" height="28" fill="#ffffff"/>
+<text x="52" y="1902" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">HistoricoQuilometragem.veiculo</text>
+<text x="670" y="1902" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">Veiculo</text>
+<text x="1020" y="1902" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">1</text>
+<text x="1350" y="1902" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">0..*</text>
+<text x="1680" y="1902" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">CASCADE</text>
+<rect x="40" y="1910" width="2420" height="28" fill="#e7eff6"/>
+<text x="52" y="1930" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">HistoricoQuilometragem.responsavel</text>
+<text x="670" y="1930" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">User</text>
+<text x="1020" y="1930" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">0..1</text>
+<text x="1350" y="1930" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">0..*</text>
+<text x="1680" y="1930" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">SET_NULL</text>
+<rect x="40" y="1938" width="2420" height="28" fill="#ffffff"/>
+<text x="52" y="1958" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">Abastecimento.veiculo</text>
+<text x="670" y="1958" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">Veiculo</text>
+<text x="1020" y="1958" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">1</text>
+<text x="1350" y="1958" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">0..*</text>
+<text x="1680" y="1958" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">PROTECT</text>
+<rect x="40" y="1966" width="2420" height="28" fill="#e7eff6"/>
+<text x="52" y="1986" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">Abastecimento.viagem</text>
+<text x="670" y="1986" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">Viagem</text>
+<text x="1020" y="1986" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">0..1</text>
+<text x="1350" y="1986" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">0..*</text>
+<text x="1680" y="1986" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">PROTECT</text>
+<rect x="40" y="1994" width="2420" height="28" fill="#ffffff"/>
+<text x="52" y="2014" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">Manutencao.veiculo</text>
+<text x="670" y="2014" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">Veiculo</text>
+<text x="1020" y="2014" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">1</text>
+<text x="1350" y="2014" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">0..*</text>
+<text x="1680" y="2014" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">PROTECT</text>
+<rect x="40" y="2022" width="2420" height="28" fill="#e7eff6"/>
+<text x="52" y="2042" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">Despesa.viagem</text>
+<text x="670" y="2042" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">Viagem</text>
+<text x="1020" y="2042" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">0..1</text>
+<text x="1350" y="2042" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">0..*</text>
+<text x="1680" y="2042" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">PROTECT</text>
+<rect x="40" y="2050" width="2420" height="28" fill="#ffffff"/>
+<text x="52" y="2070" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">User.groups</text>
+<text x="670" y="2070" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">Group</text>
+<text x="1020" y="2070" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">0..*</text>
+<text x="1350" y="2070" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">0..*</text>
+<text x="1680" y="2070" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">M:N do Django</text>
+<rect x="40" y="2078" width="2420" height="28" fill="#e7eff6"/>
+<text x="52" y="2098" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">User.user_permissions</text>
+<text x="670" y="2098" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">Permission</text>
+<text x="1020" y="2098" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">0..*</text>
+<text x="1350" y="2098" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">0..*</text>
+<text x="1680" y="2098" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">M:N do Django</text>
+<rect x="40" y="2106" width="2420" height="28" fill="#ffffff"/>
+<text x="52" y="2126" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">Group.permissions</text>
+<text x="670" y="2126" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">Permission</text>
+<text x="1020" y="2126" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">0..*</text>
+<text x="1350" y="2126" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">0..*</text>
+<text x="1680" y="2126" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">M:N do Django</text>
+<rect x="40" y="2134" width="2420" height="28" fill="#e7eff6"/>
+<text x="52" y="2154" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">Permission.content_type</text>
+<text x="670" y="2154" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">ContentType</text>
+<text x="1020" y="2154" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">1</text>
+<text x="1350" y="2154" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">0..*</text>
+<text x="1680" y="2154" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif" font-weight="normal">CASCADE</text>
+<text x="40" y="2191" fill="#142e46" font-size="18" font-family="Segoe UI, sans-serif" font-weight="normal">Quadros em cinza representam modelos nativos do Django. Uma conta auth.User pode existir sem perfil Usuario.</text>
+<rect x="40" y="1101" width="590" height="112" fill="#ffffff"/>
+<rect x="40" y="1101" width="590" height="39" fill="#233e56"/>
+<text x="53" y="1128" fill="#ffffff" font-size="20" font-family="Segoe UI, sans-serif" font-weight="bold">Restrições de unicidade em Viagem</text>
+<text x="53" y="1165" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif">Com status Em andamento, há no máximo uma viagem</text>
+<text x="53" y="1192" fill="#142e46" font-size="17" font-family="Segoe UI, sans-serif">por funcionário e no máximo uma por veículo.</text>
+</svg>

@@ -1,7 +1,9 @@
 from datetime import date
 
 from django.core.exceptions import ValidationError
+from django.contrib.auth.models import User
 from django.test import TestCase
+from django.urls import reverse
 
 from abastecimento.forms import AbastecimentoForm
 from abastecimento.models import Abastecimento
@@ -55,6 +57,26 @@ class AbastecimentoTripLinkTests(TestCase):
             'tipo_combustivel': 'Diesel', 'nome_posto': 'Outro posto',
         })
         self.assertFalse(form.is_valid())
+
+    def test_rejects_nonpositive_fuel_on_create_edit_and_save(self):
+        self.client.force_login(User.objects.create_superuser(username='fuel-validator'))
+        registro = self.abastecimento()
+        registro.save()
+        dados = {
+            'veiculo': self.vehicle.pk, 'viagem': self.trip.pk, 'litros': '10,00',
+            'valor': '62,50', 'data': '2026-12-01', 'tipo_combustivel': 'Diesel',
+        }
+        for url in (reverse('abastecimento_create'), reverse('abastecimento_update', args=[registro.pk])):
+            for campo in ('litros', 'valor'):
+                for valor in ('0', '-1,25'):
+                    response = self.client.post(url, {**dados, campo: valor})
+                    self.assertIn(campo, response.context['form'].errors)
+        self.assertEqual(Abastecimento.objects.count(), 1)
+        registro.refresh_from_db()
+        self.assertEqual((registro.litros, registro.valor), (100, 700))
+        registro.valor = float('inf')
+        with self.assertRaises(ValidationError):
+            registro.save()
 
     def test_fuel_without_trip_is_not_added_to_trip_expenses(self):
         from despesa.models import Despesa

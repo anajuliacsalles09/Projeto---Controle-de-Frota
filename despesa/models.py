@@ -1,7 +1,8 @@
+from django.core.exceptions import ValidationError
 from django.db import models
-from django.db.models import Sum
 from django.db.models.signals import pre_save, post_save, post_delete
 from django.dispatch import receiver
+from controle_frota.valores import arredondar_moeda, somar_valores, valor_valido
 
 
 class Despesa(models.Model):
@@ -17,8 +18,17 @@ class Despesa(models.Model):
     valor = models.FloatField()
     data = models.DateField()
 
+    def clean(self):
+        super().clean()
+        self.validar_valor()
+
+    def validar_valor(self):
+        if self.valor is not None and not valor_valido(self.valor, aceita_zero=True):
+            raise ValidationError({'valor': 'Informe um valor de despesa maior ou igual a zero.'})
+
     def save(self, *args, **kwargs):
         from viagem.models import validar_alteracao_vinculo_viagem
+        self.validar_valor()
         if self.pk:
             anterior = Despesa.objects.filter(pk=self.pk).values_list('viagem_id', flat=True).first()
             validar_alteracao_vinculo_viagem(anterior, self.viagem_id)
@@ -28,8 +38,8 @@ class Despesa(models.Model):
     def calcular_total(cls, viagem=None):
         despesas = cls.objects.all()
         if viagem is not None:
-            despesas = despesas.filter(viagem=viagem)
-        return round(despesas.aggregate(total=Sum('valor'))['total'] or 0, 2)
+            despesas = despesas.filter(viagem_id=viagem.pk) if viagem.pk is not None else despesas.none()
+        return arredondar_moeda(somar_valores(despesas.values_list('valor', flat=True).iterator()))
 
 
 @receiver(pre_save, sender=Despesa)

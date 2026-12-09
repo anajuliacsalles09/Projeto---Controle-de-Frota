@@ -2,21 +2,32 @@ from django.db import transaction
 from django.db.models.deletion import ProtectedError
 from .models import is_administrator, Usuario
 from django.core.exceptions import PermissionDenied
-from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth.decorators import login_required, permission_required
+from django.conf import settings
+from django.shortcuts import render, redirect, get_object_or_404, resolve_url
+from django.contrib.auth import login, logout
+from django.contrib.auth.decorators import login_not_required, login_required, permission_required
+from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.sites.shortcuts import get_current_site
 from django.contrib import messages
-from django.contrib.auth.views import LoginView
 from django.contrib.auth.models import User
 from django.db.models import F, Q
-from django.http import Http404
+from django.http import Http404, HttpResponse, HttpResponseRedirect
 from django.urls import reverse
 from django.utils.http import urlencode, url_has_allowed_host_and_scheme
-from django.views.decorators.http import require_GET
+from django.utils.translation import gettext as _
+from django.views.decorators.cache import never_cache
+from django.views.decorators.csrf import csrf_protect
+from django.views.decorators.debug import sensitive_post_parameters
+from django.views.decorators.http import require_GET, require_http_methods
 from .forms import UsuarioForm, UsuarioUpdateForm
 
 
 def _proximo_destino(request):
     destino = request.GET.get('next', '') or request.POST.get('next', '')
+    return _destino_seguro(request, destino)
+
+
+def _destino_seguro(request, destino):
     if url_has_allowed_host_and_scheme(
         destino, allowed_hosts={request.get_host()}, require_https=request.is_secure()
     ):
@@ -29,12 +40,50 @@ def _url_acesso(nome, destino, **kwargs):
     return f'{url}?{urlencode({"next": destino})}' if destino else url
 
 
-class ContaLoginView(LoginView):
-    template_name = 'usuario/login.html'
-    redirect_authenticated_user = True
+@login_not_required
+@sensitive_post_parameters()
+@csrf_protect
+@never_cache
+@require_http_methods(['GET', 'HEAD', 'POST'])
+def conta_login(request):
+    if request.user.is_authenticated:
+        return redirect('dashboard')
 
-    def get_success_url(self):
-        return reverse('dashboard')
+    dados = request.POST if request.method == 'POST' else None
+    form = AuthenticationForm(request, data=dados)
+    if request.method == 'POST' and form.is_valid():
+        login(request, form.get_user())
+        return redirect('dashboard')
+
+    site = get_current_site(request)
+    return render(request, 'usuario/login.html', {
+        'form': form,
+        'next': _destino_seguro(request, request.POST.get('next', request.GET.get('next', ''))),
+        'site': site,
+        'site_name': site.name,
+    })
+
+
+@csrf_protect
+@never_cache
+@require_http_methods(['POST', 'OPTIONS'])
+def conta_logout(request):
+    if request.method == 'OPTIONS':
+        response = HttpResponse()
+        response.headers['Allow'] = 'POST, OPTIONS'
+        return response
+
+    logout(request)
+    destino = _destino_seguro(request, request.POST.get('next', request.GET.get('next', '')))
+    if not destino:
+        destino = resolve_url(settings.LOGOUT_REDIRECT_URL) if settings.LOGOUT_REDIRECT_URL else request.path
+    if destino != request.get_full_path():
+        return HttpResponseRedirect(destino)
+
+    site = get_current_site(request)
+    return render(request, 'registration/logged_out.html', {
+        'site': site, 'site_name': site.name, 'title': _('Logged out'), 'subtitle': None,
+    })
 
 
 @require_GET

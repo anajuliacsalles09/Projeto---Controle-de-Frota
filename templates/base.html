@@ -84,12 +84,12 @@
                         {% if perms.usuario.view_usuario or can_register_users %}<li>
                             <a>
                                 <i class="fa fa-users"></i>
-                                Usuários
+                                Funcionários
                                 <span class="fa fa-chevron-down"></span>
                             </a>
                             <ul class="nav child_menu">
-                                {% if perms.usuario.view_usuario %}<li><a href="{% url 'usuario_list' %}">Listar usuários</a></li>{% endif %}
-                                {% if can_register_users %}<li><a href="{% url 'usuario_create' %}">Cadastrar usuário</a></li>{% endif %}
+                                {% if perms.usuario.view_usuario %}<li><a href="{% url 'usuario_list' %}">Listar funcionários</a></li>{% endif %}
+                                {% if can_register_users %}<li><a href="{% url 'usuario_create' %}">Cadastrar funcionário</a></li>{% endif %}
                             </ul>
                         </li>{% endif %}
 

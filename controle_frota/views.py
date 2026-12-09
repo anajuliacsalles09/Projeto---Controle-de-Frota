@@ -1,8 +1,9 @@
 
 
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.contrib.auth.decorators import login_required
 from django.urls import reverse
+from django.views.decorators.http import require_http_methods
 
 from veiculo.models import Veiculo
 from viagem.models import Viagem
@@ -12,6 +13,11 @@ from usuario.models import Usuario
 from usuario.models import is_administrator
 from carga.models import Carga
 from despesa.models import Despesa
+
+
+@require_http_methods(['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'])
+def painel(request):
+    return redirect('dashboard')
 
 
 @login_required
